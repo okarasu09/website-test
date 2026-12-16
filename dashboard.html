@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e2f5e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13261c" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-title" content="Anfragen">
+<meta name="robots" content="noindex, nofollow">
+<title>Dashboard Anfragen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script src="config.js"></script>
+</head>
+<body>
+
+<main id="v-login">
+  <div class="fwrap">
+    <form class="fcard login" id="loginform" novalidate>
+      <div class="step">
+        <h2>Dein Dashboard</h2>
+        <p class="small">Melde dich mit dem Passwort an, das du im Google-Skript eingetragen hast.</p>
+        <label class="f" for="pw">Passwort</label>
+        <input type="password" id="pw" autocomplete="current-password">
+        <label class="cons"><input type="checkbox" id="bleiben"><span>Auf diesem Gerät angemeldet bleiben</span></label>
+        <p class="err" id="lerr" hidden></p>
+      </div>
+      <div class="fact"><a class="skip" href="./" style="text-decoration:none;display:flex;align-items:center">Zur Website</a><button type="submit" class="btn" id="lbtn">Anmelden</button></div>
+    </form>
+  </div>
+</main>
+
+<main id="v-dash" hidden>
+  <section class="band">
+    <div class="in">
+      <div class="dtop">
+        <div><h1 style="margin-bottom:4px">Anfragen</h1><p class="small" style="margin:0" id="stand">Wird geladen …</p></div>
+        <div class="links"><button type="button" id="reload">Aktualisieren</button><a id="l-tab" href="#" target="_blank" rel="noopener">Google-Tabelle</a><a id="l-ord" href="#" target="_blank" rel="noopener">Ordner in Drive</a><button type="button" id="logout">Abmelden</button></div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="tools">
+        <input type="text" id="q" placeholder="Suchen: Name, Betrieb, Thema" aria-label="Anfragen durchsuchen">
+        <div class="fil" id="fil"></div>
+      </div>
+      <div class="dgrid">
+        <div class="reqs" id="reqs"></div>
+        <div class="det" id="det"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CFG=Object.assign({ENDPOINT:''},window.SEITE||{});
+const STAT=['Neu','In Prüfung','Angebot gesendet','Pilot','Abgeschlossen','Kein Auftrag'];
+const FREQ={'Täglich':250,'Jede Woche':52,'Jeden Monat':12,'Jedes Quartal':4,'Unregelmäßig':0};
+const DUR={'15 Min.':.25,'30 Min.':.5,'1 Std.':1,'2 Std. oder mehr':2,'Weiß ich nicht':0};
+const LERN='Excel lernen';
+const K_PW='eh-dash-pw';
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const t=new Date();return `${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`};
+const dfmt=d=>{const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})(.*)$/);return m?`${m[3]}.${m[2]}.${m[1]}${m[4]?' '+m[4].trim():''}`:esc(d)};
+const tfmt=s=>`${Math.floor(s/60)}:${pad(s%60)}`;
+const hours=(f,d)=>{const a=FREQ[f],b=DUR[d];if(!a||!b)return null;return{h:Math.round(a*b),min:d==='2 Std. oder mehr'}};
+const htxt=x=>x?`${x.min?'mind. ':'ca. '}${x.h} Std./Jahr`:'';
+let toastT=null;
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},4000)}
+
+let PW='';try{PW=localStorage.getItem(K_PW)||sessionStorage.getItem(K_PW)||''}catch(e){}
+let DATA=[],sel=null,filt='Alle',q='';
+const FC={};   // Datei-Cache: id -> blob-URL
+
+async function api(aktion,extra){
+  if(!CFG.ENDPOINT)throw new Error('In config.js ist noch keine ENDPOINT-Adresse eingetragen.');
+  const res=await fetch(CFG.ENDPOINT,{method:'POST',body:JSON.stringify(Object.assign({aktion,passwort:PW},extra||{}))});
+  const j=await res.json();
+  if(!j.ok)throw new Error(j.fehler||'Unbekannter Fehler');
+  return j;
+}
+
+/* Login */
+$('#loginform').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const er=$('#lerr');er.hidden=true;
+  PW=$('#pw').value;
+  const b=$('#lbtn');b.disabled=true;b.textContent='Prüfe …';
+  try{
+    await api('login');
+    try{(($('#bleiben').checked)?localStorage:sessionStorage).setItem(K_PW,PW)}catch(err){}
+    showDash();
+  }catch(err){er.textContent=err.message;er.hidden=false}
+  b.disabled=false;b.textContent='Anmelden';
+});
+$('#logout').addEventListener('click',()=>{try{localStorage.removeItem(K_PW);sessionStorage.removeItem(K_PW)}catch(e){}PW='';$('#v-dash').hidden=true;$('#v-login').hidden=false;$('#pw').value=''});
+async function showDash(){$('#v-login').hidden=true;$('#v-dash').hidden=false;await load()}
+
+/* Daten */
+async function load(){
+  $('#stand').textContent='Wird geladen …';
+  try{
+    const j=await api('liste');
+    DATA=j.anfragen||[];
+    $('#l-tab').href=/^https:\/\//.test(j.tabelle)?j.tabelle:'#';
+    $('#l-ord').href=/^https:\/\//.test(j.ordner)?j.ordner:'#';
+    const t=new Date();$('#stand').textContent=`Stand ${pad(t.getHours())}:${pad(t.getMinutes())} Uhr · ${DATA.length} Anfrage${DATA.length===1?'':'n'}`;
+    render();
+  }catch(err){
+    $('#stand').textContent='Laden fehlgeschlagen: '+err.message;
+    if(/Passwort/.test(err.message)){$('#logout').click();$('#lerr').textContent=err.message;$('#lerr').hidden=false}
+  }
+}
+$('#reload').addEventListener('click',load);
+const closed=r=>['Abgeschlossen','Kein Auftrag'].includes(r.status);
+const due=r=>r.wv&&r.wv<=today()&&!closed(r);
+const isL=r=>r.typ===LERN;
+
+$('#fil').innerHTML=['Alle',...STAT].map(s=>`<button type="button" data-f="${esc(s)}" aria-pressed="false">${esc(s)}</button>`).join('');
+$('#fil').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=b.dataset.f;render()});
+$('#q').addEventListener('input',e=>{q=e.target.value.toLowerCase();render()});
+
+function render(){
+  const rs=DATA;
+  const pot=rs.filter(r=>!closed(r)).map(r=>hours(r.freq,r.dur)).filter(Boolean);
+  const sum=pot.reduce((a,x)=>a+x.h,0),anyMin=pot.some(x=>x.min);
+  const cnt=s=>rs.filter(r=>r.status===s).length;
+  $('#kpis').innerHTML=`<div><b>${cnt('Neu')}</b><span>Neu</span></div><div><b>${cnt('In Prüfung')+cnt('Angebot gesendet')}</b><span>In Prüfung oder Angebot gesendet</span></div><div class="hot"><b>${rs.filter(due).length}</b><span>Wiedervorlagen fällig</span></div><div class="acc"><b>${anyMin?'≥ ':''}${sum}</b><span>Std./Jahr Zeitpotenzial offener Anfragen</span></div>`;
+  $$('#fil button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===filt)));
+  const list=rs.filter(r=>(filt==='Alle'||r.status===filt)&&(!q||[r.name,r.firm,r.branche,r.problem,r.lernziel,r.typ,...r.topics,...r.lthemen].join(' ').toLowerCase().includes(q)));
+  if(!list.some(r=>r.id===sel))sel=list[0]?.id??null;
+  $('#reqs').innerHTML=list.length?list.map(r=>{const x=hours(r.freq,r.dur),vc=r.dateien.filter(d=>d.art==='sprache').length,fc=r.dateien.length-vc;return `<button type="button" class="req" data-id="${esc(r.id)}" aria-selected="${r.id===sel}">
+    <span class="r1"><b>${esc(r.name)}${r.firm?' · '+esc(r.firm):''}${isL(r)?'<span class="tag">Schulung</span>':''}</b><span class="pill ${esc(String(r.status).split(' ')[0])}">${esc(r.status)}</span></span>
+    <span>${esc((isL(r)?r.lthemen:r.topics).join(', ')||r.typ)}</span>
+    <span class="r3"><span>${dfmt(r.eingang)}</span>${due(r)?'<span class="due">Wiedervorlage fällig</span>':''}${r.dringlich==='Eilt'?'<span class="due">Eilt</span>':''}${vc?`<span>${vc} Sprachnachricht${vc>1?'en':''}</span>`:''}${fc?`<span>${fc} Datei${fc>1?'en':''}</span>`:''}${x?`<span>${htxt(x)}</span>`:''}</span></button>`}).join(''):`<div class="empty">${rs.length?'Keine Anfragen für diesen Filter.':'Noch keine Anfragen. Sobald jemand das Formular abschickt, erscheint die Anfrage hier.'}</div>`;
+  renderDet();
+}
+$('#reqs').addEventListener('click',e=>{const b=e.target.closest('.req');if(!b)return;sel=b.dataset.id;render();if(matchMedia('(max-width:920px)').matches)$('#det').scrollIntoView({block:'start'})});
+
+function contactLinks(r){
+  let h='';
+  if(r.phone){const d=r.phone.replace(/[^\d+]/g,''),wa=d.startsWith('+')?d.slice(1):d.startsWith('00')?d.slice(2):d.startsWith('0')?'49'+d.slice(1):d;h+=`<a class="btn sm" href="tel:${esc(d)}">Anrufen</a><a class="btn sm ghost" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp</a>`}
+  if(r.email)h+=`<a class="btn sm ghost" href="mailto:${esc(r.email)}">E-Mail</a>`;
+  return h;
+}
+const drive=id=>`https://drive.google.com/file/d/${encodeURIComponent(id)}/view`;
+function renderDet(){
+  const det=$('#det'),r=DATA.find(x=>x.id===sel);
+  if(!r){det.innerHTML='<p class="small" style="margin:0">Wähle links eine Anfrage aus.</p>';return}
+  const x=hours(r.freq,r.dur);
+  const meta=[r.branche,r.groesse,r.dringlich&&('Dringlichkeit: '+r.dringlich)].filter(Boolean).join(' · ');
+  const fotos=r.dateien.filter(d=>d.art==='foto'),voice=r.dateien.filter(d=>d.art==='sprache'),sonst=r.dateien.filter(d=>d.art==='datei');
+  const vHtml=list=>list.length?`<div class="att" style="margin-top:8px">${list.map(d=>`<span data-audio="${esc(d.id)}"><button type="button" data-play="${esc(d.id)}">Sprachnachricht abspielen${d.sek?' · '+tfmt(+d.sek):''}</button></span>`).join('')}</div>`:'';
+  const weak=r.geraete.some(g=>g==='Mac'||g==='Nur Handy')||/Browser|Kein Excel/.test(r.excel);
+  const tech=`<div class="dsec"><h3>Technik</h3><p>${esc([r.geraete.join(', '),r.excel&&('Excel: '+r.excel),r.tools.length&&('Sonst: '+r.tools.join(', '))].filter(Boolean).join(' · ')||'Keine Angabe')}</p>${weak?'<p class="small" style="color:var(--coral);font-weight:700">Achtung: Makros laufen hier nicht oder nur eingeschränkt.</p>':''}</div>`;
+  const inhalt=isL(r)?`<div class="dsec"><h3>Wofür braucht ${esc(r.name)} Excel?</h3>${r.lernziel?`<p>${esc(r.lernziel)}</p>`:''}${vHtml(voice)}${!r.lernziel&&!voice.length?'<p class="small">Keine Angabe.</p>':''}</div>
+    <div class="dsec two"><div><h3>Stand</h3><p>${esc(r.level||'Keine Angabe')}</p></div><div><h3>Wie lernen?</h3><p>${esc(r.lform||'Keine Angabe')}</p></div></div>
+    <div class="dsec"><h3>Themen</h3><p>${esc(r.lthemen.join(', ')||'Keine Angabe')}</p></div>${tech}`
+   :`<div class="dsec"><h3>Themen</h3><p>${esc(r.topics.join(', ')||'Keine Angabe')}</p></div>
+    <div class="dsec"><h3>Was hält dich auf?</h3>${r.problem?`<p>${esc(r.problem)}</p>`:''}${vHtml(voice.filter(d=>d.zu!=='goal'))}${!r.problem&&!voice.some(d=>d.zu!=='goal')?'<p class="small">Keine Angabe.</p>':''}</div>
+    <div class="dsec two"><div><h3>Aufwand heute</h3><p>${esc(r.freq||'Weiß nicht')} · ${esc(r.dur||'Weiß nicht')}</p>${x?`<p class="big">${htxt(x)}</p>`:''}</div><div><h3>Was soll rauskommen?</h3><p>${esc([...r.goals,r.goal].filter(Boolean).join(' · ')||'Keine Angabe')}</p>${vHtml(voice.filter(d=>d.zu==='goal'))}</div></div>
+    ${tech}
+    <div class="dsec"><h3>Fotos und Dateien</h3>${fotos.length?`<div class="thumbs">${fotos.map(d=>`<a href="${drive(d.id)}" target="_blank" rel="noopener" data-thumb="${esc(d.id)}" title="${esc(d.name)}"></a>`).join('')}</div>`:''}${sonst.length?`<div class="att">${sonst.map(d=>`<a href="${drive(d.id)}" target="_blank" rel="noopener">${esc(d.name)}</a>`).join('')}</div>`:''}${!fotos.length&&!sonst.length?'<p class="small">Keine Dateien.</p>':''}${r.ordner&&/^https:\/\//.test(r.ordner)?`<p class="small" style="margin-top:8px"><a href="${esc(r.ordner)}" target="_blank" rel="noopener">Ordner dieser Anfrage in Drive öffnen</a></p>`:''}</div>`;
+  det.innerHTML=`<button type="button" class="tolist" id="tolist">← Zurück zur Liste</button><h2>${esc(r.name)}${r.firm?' · '+esc(r.firm):''}</h2>
+  <p class="small" style="margin:0">${esc(r.typ)} · eingegangen am ${dfmt(r.eingang)}${meta?' · '+esc(meta):''}</p>
+  <div class="ct">${contactLinks(r)}</div>
+  <p class="small" style="margin:0">${esc([r.phone,r.email].filter(Boolean).join(' · '))}${r.via?' · möchte per '+esc(r.via)+' kontaktiert werden':''}</p>
+  <div class="box">
+    <div class="two"><div><label class="f" for="d-st" style="margin-top:0">Status</label><select id="d-st">${STAT.map(s=>`<option${s===r.status?' selected':''}>${esc(s)}</option>`).join('')}</select></div>
+    <div><label class="f" for="d-wv" style="margin-top:0">Wiedervorlage${due(r)?' <em style="color:var(--coral);font-weight:700;font-style:normal">fällig</em>':''}</label><input type="date" id="d-wv" value="${esc(r.wv)}"></div></div>
+    <input type="text" id="d-wvt" placeholder="Woran erinnern? Zum Beispiel: Am Freitag nachfassen" value="${esc(r.wvText)}" style="margin-top:10px" aria-label="Notiz zur Wiedervorlage">
+    <label class="f" for="d-note">Notizen</label><textarea id="d-note" placeholder="Einschätzung, Fragen fürs Erstgespräch, Lösungsidee">${esc(r.note)}</textarea>
+    <div class="row" style="margin-top:12px"><button type="button" class="btn sm" id="d-save">Speichern</button><span class="saved" id="d-saved"></span></div>
+  </div>
+  ${inhalt}`;
+  fotos.slice(0,8).forEach(d=>loadThumb(d.id));
+}
+async function fileUrl(id){
+  if(FC[id])return FC[id];
+  const j=await api('datei',{dateiId:id});
+  const bin=atob(j.daten),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+  FC[id]=URL.createObjectURL(new Blob([arr],{type:j.mime}));
+  return FC[id];
+}
+async function loadThumb(id){
+  try{const u=await fileUrl(id);const a=document.querySelector(`[data-thumb="${CSS.escape(id)}"]`);if(a&&!a.firstChild){const im=document.createElement('img');im.src=u;im.alt='';a.appendChild(im)}}catch(e){}
+}
+$('#det').addEventListener('click',async e=>{
+  if(e.target.closest('#tolist')){const b=document.querySelector(`.req[data-id="${CSS.escape(sel||'')}"]`);(b||$('#reqs')).scrollIntoView({block:'center'});return}
+  const p=e.target.closest('[data-play]');
+  if(p){const id=p.dataset.play;p.disabled=true;p.textContent='Lädt …';try{const u=await fileUrl(id);const box=p.parentElement;box.innerHTML='';const au=document.createElement('audio');au.controls=true;au.src=u;box.appendChild(au);au.play().catch(()=>{})}catch(err){p.disabled=false;p.textContent='Abspielen fehlgeschlagen, erneut versuchen';toast(err.message)}return}
+  if(e.target.id==='d-save'){
+    const r=DATA.find(x=>x.id===sel);if(!r)return;
+    const felder={status:$('#d-st').value,wv:$('#d-wv').value,wvText:$('#d-wvt').value,note:$('#d-note').value};
+    const b=e.target;b.disabled=true;$('#d-saved').textContent='Speichert …';
+    try{await api('speichern',{id:r.id,felder});Object.assign(r,felder);$('#d-saved').textContent='Gespeichert';render();$('#d-saved').textContent='Gespeichert'}catch(err){$('#d-saved').textContent='';toast('Speichern fehlgeschlagen: '+err.message)}
+    b.disabled=false;
+  }
+});
+
+if(PW)showDash();
+}
+</script>
+</body>
+</html>
