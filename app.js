@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const CFG=Object.assign({ENDPOINT:'',MARKE:'Excel-Hilfe',WHATSAPP:'',FOTO:''},window.SEITE||{});
-const K_DRAFT='eh-entwurf-v1';
+const K_DRAFT='eh-entwurf-v2';
 const T_START=Date.now();
 
 /* ---------- Website ---------- */
@@ -11,24 +11,11 @@ $$('.marke').forEach(e=>{e.textContent=CFG.MARKE});
 if(CFG.FOTO){const f=$('#foto');f.innerHTML='';const im=document.createElement('img');im.src=CFG.FOTO;im.alt='Foto von Ömer';f.appendChild(im)}
 if(CFG.WHATSAPP){const n=String(CFG.WHATSAPP).replace(/\D/g,'');$$('[data-wa]').forEach(a=>{a.href='https://wa.me/'+n+'?text='+encodeURIComponent('Hallo Ömer, ich habe eine Frage zu Excel.');a.target='_blank';a.rel='noopener';a.hidden=false})}
 
-const CASES=[
- ['Neue Preisliste, sofort sehen, was teurer wird','Jeden Monat kommt eine neue Preisliste. Ein Abgleich mit unseren Daten zeigt automatisch die Erhöhung in Euro und Prozent. Vorher lief das von Hand mit Filtern, SVERWEIS und Hilfsspalten.','Neue Preisliste vom Großhändler? Du siehst auf einen Blick, welche Teile teurer geworden sind.'],
- ['Zahlen aus vielen Dateien in einer Übersicht','Viele Kolleginnen und Kollegen bewerten Lieferanten, jeder in einer eigenen Datei. Ein Makro sammelt alles ein, rechnet Durchschnitte und erstellt Listen der besten und schwächsten Lieferanten.','Die Stundenzettel deiner Leute oder deine Monatsdateien landen automatisch in einer Gesamtübersicht.'],
- ['Fehler finden, bevor sie Ärger machen','Eine Prüfroutine kontrolliert regelmäßig Zehntausende Datensätze nach festen Regeln. Nach einer Optimierung läuft sie in unter 5 statt über 20 Minuten.','Fehlende Rechnungsnummern, doppelte Einträge oder unvollständige Kundendaten werden automatisch markiert.'],
- ['Export rein, fertige Liste raus','Rohdaten aus dem ERP-System werden automatisch aufbereitet und in eine Importdatei umgewandelt, statt jeden Preis einzeln einzutippen.','Der Export aus Kasse, Shop oder Warenwirtschaft wird mit einem Klick zur fertigen Auswertung.'],
- ['Fristen automatisch im Blick','In einer Vertragsliste werden abgelaufene Einträge automatisch markiert, nach Farben sortiert und separat aufgelistet.','Fällige Termine, Garantien oder Wartungen werden automatisch farbig markiert.'],
- ['Ein Knopf statt zehn Schritte','Alle Werkzeuge meines Teams liegen in einer eigenen Registerkarte in Excel. Zu jedem gibt es eine Anleitung auf einer Seite.','Auch deine Mitarbeiter oder deine Vertretung können die Lösung bedienen.']
-];
-$('#caselist').innerHTML=CASES.map(([t,a,d])=>`<article class="case"><h3>${esc(t)}</h3><div><small>Im Beruf</small><p>${esc(a)}</p></div><div class="you"><small>Für dich</small><p>${esc(d)}</p></div></article>`).join('');
 const FAQ=[
- ['Was kostet das?','Das Erstgespräch und meine Einschätzung sind kostenlos. In der Startphase mache ich die ersten Projekte kostenlos, gegen ehrliches Feedback. Danach bekommst du vor Beginn einen Festpreis.'],
- ['Muss ich mich mit Excel auskennen?','Nein. Ich erkläre dir die Lösung so, dass du sie allein bedienen kannst, und schreibe dir eine Anleitung auf einer Seite dazu. Wenn du selbst sicherer werden willst, gibt es auch Schulungen.'],
- ['Brauche ich neue Software?','Meistens nicht. Ich baue mit dem, was du schon hast, vor allem mit Excel. Wenn eine fertige App oder das Programm deines Steuerberaters besser passt, sage ich dir das ehrlich.'],
- ['Funktioniert das auch auf dem Mac oder Handy?','Das kommt auf die Lösung an. Makros laufen am zuverlässigsten in Excel auf einem Windows-PC. Darum frage ich im Formular nach deinen Geräten und plane die Lösung passend dazu.'],
- ['Was passiert mit meinen Daten?','Ich nutze deine Angaben nur für deine Anfrage und gebe sie nicht weiter. Für die Einschätzung reicht ein Foto, auf dem Kundennamen abgedeckt sind.'],
- ['Was ist, wenn sich später etwas ändert?','Kleine Anpassungen sind kein Problem. Wenn du willst, betreue ich deine Lösung auch dauerhaft.'],
- ['Wie schnell meldest du dich?','In der Regel innerhalb von 24 Stunden, per Anruf, WhatsApp oder E-Mail, wie es dir lieber ist.'],
- ['Kommst du auch vorbei?','Ja, im Raum Würzburg. Sonst geht alles per Telefon oder Videocall mit Bildschirm teilen.']
+ ['Muss ich mich mit Excel auskennen?','Nein. Du bekommst eine Lösung, die du allein bedienen kannst, und eine Anleitung auf einer Seite.'],
+ ['Brauche ich neue Software?','Meistens nicht. Ich baue mit dem, was du schon hast. Passt eine fertige App besser, sage ich dir das.'],
+ ['Was passiert mit meinen Daten?','Ich nutze sie nur für deine Anfrage und gebe sie nicht weiter. Kundennamen deckst du auf Fotos einfach ab.'],
+ ['Und wenn sich später etwas ändert?','Dann passe ich deine Lösung an. Auf Wunsch betreue ich sie dauerhaft.']
 ];
 $('#faqlist').innerHTML=FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
 let toastT=null;
@@ -36,22 +23,16 @@ function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTim
 
 /* ---------- Optionen ---------- */
 const TYP=[['Etwas automatisieren lassen','Eine Aufgabe soll schneller oder von allein gehen.','<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18M13 14l2 2 4-4"/>'],['Excel lernen','Ich will selbst sicherer mit Excel werden.','<path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c3 3 9 3 12 0v-5"/>'],['Weiß ich noch nicht','Ich habe ein Problem und weiß nicht, was passt.','<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>']];
-const BRANCHE=['Kfz & Werkstatt','Handwerk & Bau','Handel & Onlineshop','Gastronomie','Dienstleistung & Büro','Verein','Privat','Etwas anderes'];
-const GROESSE=['Nur ich','2–5 Personen','6–20 Personen','Mehr als 20'];
 const TOPICS=['Rechnungen & Belege','Buchhaltung & Steuerberater','Stundenzettel & Arbeitszeiten','Angebote & Rechnungen schreiben','Lager & Material','Auswertungen & Übersichten','Daten aus meinem Programm','Etwas anderes'];
 const FREQ={'Täglich':250,'Jede Woche':52,'Jeden Monat':12,'Jedes Quartal':4,'Unregelmäßig':0};
 const DUR={'15 Min.':.25,'30 Min.':.5,'1 Std.':1,'2 Std. oder mehr':2,'Weiß ich nicht':0};
-const GOALS=['Eine fertige Liste für den Steuerberater','Weniger abtippen','Alles auf einen Blick','Fehler vermeiden','Weiß ich noch nicht'];
-const DRING=['Eilt','In den nächsten Wochen','Kein Zeitdruck'];
 const LEVEL=['Ganz am Anfang','Grundlagen sitzen','Fortgeschritten'];
 const LTHEMEN=['Grundlagen & Bedienung','Formeln (z. B. SVERWEIS)','Tabellen, Filter & Sortieren','Pivot-Tabellen','Diagramme','Makros & Automatisierung','Power Query'];
 const LFORM=['Einzeln vor Ort','Einzeln online','Kleine Gruppe'];
-const GERAETE=['Windows-PC oder Laptop','Mac','Tablet','Nur Handy'];
-const EXCEL=['Microsoft 365 (Abo)','Ältere Version (2019 oder früher)','Nur im Browser oder am Handy','Kein Excel','Weiß ich nicht'];
-const TOOLS=['Papier & Stift','Programm vom Steuerberater (z. B. DATEV)','Branchen-Software','Kasse oder Shopsystem','Handy-Apps'];
 const VIA=['Anruf','WhatsApp','E-Mail'];
-const P_AUTO=['typ','betrieb','thema','problem','haeufig','ziel','beispiel','technik','kontakt'];
-const P_LERN=['typ','betrieb','lernen','lernziel','lernform','technik','kontakt'];
+// Bewusst kurz: Betrieb, Ziel, Technik und Dringlichkeit klärt Ömer im Erstgespräch
+const P_AUTO=['typ','thema','problem','haeufig','kontakt'];
+const P_LERN=['typ','lernen','lernform','kontakt'];
 const LERN='Excel lernen';
 const pad=n=>String(n).padStart(2,'0');
 const tfmt=s=>`${Math.floor(s/60)}:${pad(s%60)}`;
@@ -59,17 +40,17 @@ const hours=(f,d)=>{const a=FREQ[f],b=DUR[d];if(!a||!b)return null;return{h:Math
 const htxt=x=>x?`${x.min?'mind. ':'ca. '}${x.h} Std./Jahr`:'';
 
 /* ---------- Formular ---------- */
-const blank=()=>({step:0,typ:'',branche:'',groesse:'',topics:[],problem:'',freq:'',dur:'',goals:[],goal:'',dringlich:'',level:'',lthemen:[],lernziel:'',lform:'',geraete:[],excel:'',tools:[],name:'',firm:'',phone:'',email:'',via:'WhatsApp',ok:false,done:false});
+const blank=()=>({step:0,typ:'',topics:[],problem:'',freq:'',dur:'',level:'',lthemen:[],lernziel:'',lform:'',name:'',firm:'',phone:'',email:'',via:'WhatsApp',ok:false,done:false});
 let S=blank();
-const AUD={problem:[],goal:[],lernziel:[]};   // Aufnahmen: {blob,url,sek,mime}
+const AUD={problem:[],lernziel:[]};   // Aufnahmen: {blob,url,sek,mime}
 let FILES=[];                                  // {file,name,type,url}
 let REC=null,SENDING=false;
 const path=()=>S.typ===LERN?P_LERN:P_AUTO;
 
 $('#c-typ').innerHTML=TYP.map(([t,d,ic])=>`<button type="button" data-typ="${esc(t)}" aria-pressed="false"><svg viewBox="0 0 24 24">${ic}</svg><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('');
-const groups=[['c-branche','branche',BRANCHE,0],['c-groesse','groesse',GROESSE,0],['c-topics','topics',TOPICS,1],['c-freq','freq',Object.keys(FREQ),0],['c-dur','dur',Object.keys(DUR),0],['c-goals','goals',GOALS,1],['c-dring','dringlich',DRING,0],['c-dring2','dringlich',DRING,0],['c-level','level',LEVEL,0],['c-lthemen','lthemen',LTHEMEN,1],['c-lform','lform',LFORM,0],['c-geraete','geraete',GERAETE,1],['c-excel','excel',EXCEL,0],['c-tools','tools',TOOLS,1],['c-via','via',VIA,0]];
+const groups=[['c-topics','topics',TOPICS,1],['c-freq','freq',Object.keys(FREQ),0],['c-dur','dur',Object.keys(DUR),0],['c-level','level',LEVEL,0],['c-lthemen','lthemen',LTHEMEN,1],['c-lform','lform',LFORM,0],['c-via','via',VIA,0]];
 groups.forEach(([id,k,opts,m])=>{$('#'+id).innerHTML=opts.map(o=>`<button type="button" class="chip" data-k="${k}" data-m="${m}" data-v="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('')});
-const TXT=['problem','goal','lernziel','name','firm','phone','email'];
+const TXT=['problem','lernziel','name','firm','phone','email'];
 
 function save(){store.set(K_DRAFT,S)}
 function syncChips(){$$('#form .chip').forEach(b=>{const v=S[b.dataset.k];b.setAttribute('aria-pressed',String(Array.isArray(v)?v.includes(b.dataset.v):v===b.dataset.v))});$$('#c-typ button').forEach(b=>b.setAttribute('aria-pressed',String(S.typ===b.dataset.typ)))}
@@ -89,7 +70,6 @@ function showStep(){
   const last=cur==='kontakt';
   $('#next').textContent=last?'Anfrage absenden':'Weiter';
   $('#skip').hidden=last;
-  $('#skip').textContent=cur==='beispiel'?'Habe ich gerade nicht':'Weiß ich nicht';
   if(!SENDING){$('#err').hidden=true;$('#sendinfo').hidden=true}
 }
 function syncAll(){syncChips();syncCalc();syncVoice();syncFiles();syncFields();showStep()}
@@ -170,14 +150,14 @@ $('#form').addEventListener('submit',async e=>{
     const L=S.typ===LERN;
     const dateien=[];let summe=0;
     if(!L&&FILES.length){info('Fotos werden vorbereitet …');for(const f of FILES){const x=await shrink(f);const d=await b64(x.blob);summe+=d.length;dateien.push({name:x.name,mime:x.mime,art:x.mime.startsWith('image/')?'foto':'datei',daten:d})}}
-    const keys=L?['lernziel']:['problem','goal'];
-    keys.forEach(k=>AUD[k].forEach((a,i)=>dateien.push({blob:a.blob,name:`Sprachnachricht ${k==='goal'?'Ziel':k==='lernziel'?'Lernziel':'Problem'} ${i+1}.${a.mime.includes('mp4')?'m4a':a.mime.includes('ogg')?'ogg':'webm'}`,mime:a.mime,art:'sprache',zu:k,sek:a.sek})));
+    const keys=L?['lernziel']:['problem'];
+    keys.forEach(k=>AUD[k].forEach((a,i)=>dateien.push({blob:a.blob,name:`Sprachnachricht ${k==='lernziel'?'Lernziel':'Problem'} ${i+1}.${a.mime.includes('mp4')?'m4a':a.mime.includes('ogg')?'ogg':'webm'}`,mime:a.mime,art:'sprache',zu:k,sek:a.sek})));
     for(const d of dateien){if(d.blob){d.daten=await b64(d.blob);summe+=d.daten.length;delete d.blob}}
     if(summe>24*1024*1024*1.37){throw new Error('Die Dateien sind zusammen zu groß. Bitte lass ein paar weg und versuch es noch einmal.')}
     info(dateien.length?'Wird gesendet … bei vielen Fotos kann das eine Minute dauern.':'Wird gesendet …');
-    const a={typ:S.typ||'Weiß ich noch nicht',branche:S.branche,groesse:S.groesse,name:S.name.trim(),firm:S.firm.trim(),phone:S.phone.trim(),email:S.email.trim(),via:S.via,dringlich:S.dringlich,geraete:S.geraete,excel:S.excel,tools:S.tools,ok:S.ok===true};
+    const a={typ:S.typ||'Weiß ich noch nicht',name:S.name.trim(),firm:S.firm.trim(),phone:S.phone.trim(),email:S.email.trim(),via:S.via,ok:S.ok===true};
     if(L)Object.assign(a,{level:S.level,lthemen:S.lthemen,lernziel:S.lernziel.trim(),lform:S.lform});
-    else Object.assign(a,{topics:S.topics,problem:S.problem.trim(),freq:S.freq,dur:S.dur,goals:S.goals,goal:S.goal.trim()});
+    else Object.assign(a,{topics:S.topics,problem:S.problem.trim(),freq:S.freq,dur:S.dur});
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),180000);
     let j;
     try{
@@ -188,7 +168,7 @@ $('#form').addEventListener('submit',async e=>{
     const vc=dateien.filter(d=>d.art==='sprache').length,x=hours(a.freq,a.dur);
     $('#thx').textContent=`Danke, ${a.name}!`;
     $('#thx2').textContent=`Deine Anfrage ist angekommen. Ich melde mich in der Regel innerhalb von 24 Stunden${a.via?' per '+a.via:''}.`+(a.email?` Eine Zusammenfassung geht an ${a.email}.`:'');
-    const rows=[['Anliegen',a.typ],['Thema',L?a.lthemen.join(', '):a.topics.join(', ')],['Sprachnachrichten',vc?String(vc):''],['Aufwand heute',x?htxt(x):''],['Wie eilig',a.dringlich],['Fotos und Dateien',(dateien.length-vc)?String(dateien.length-vc):'']].filter(r=>r[1]);
+    const rows=[['Anliegen',a.typ],['Thema',L?a.lthemen.join(', '):a.topics.join(', ')],['Sprachnachrichten',vc?String(vc):''],['Aufwand heute',x?htxt(x):''],['Fotos und Dateien',(dateien.length-vc)?String(dateien.length-vc):'']].filter(r=>r[1]);
     $('#sum').innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
     Object.keys(AUD).forEach(k=>{AUD[k].forEach(x=>URL.revokeObjectURL(x.url));AUD[k]=[]});FILES.forEach(f=>f.url&&URL.revokeObjectURL(f.url));FILES=[];
     SENDING=false;btn.disabled=false;info('');
@@ -201,7 +181,6 @@ $('#form').addEventListener('submit',async e=>{
 });
 $('#again').addEventListener('click',()=>{S=blank();save();syncAll()});
 function preset(p){S=Object.assign(blank(),S.done?{}:S,p);S.done=false;S.step=1;save();syncAll();location.hash='anfrage'}
-$$('[data-topic]').forEach(b=>b.addEventListener('click',()=>{const t=b.dataset.topic;const tp=S.done?[]:S.topics;preset({typ:'Etwas automatisieren lassen',topics:tp.includes(t)?tp:[...tp,t]})}));
 $$('[data-typ-preset]').forEach(b=>b.addEventListener('click',()=>preset({typ:b.dataset.typPreset})));
 $$('[data-to]').forEach(b=>b.addEventListener('click',()=>{if(location.hash==='#anfrage')location.hash='website';setTimeout(()=>{const t=document.getElementById(b.dataset.to);if(t)t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},30)}));
 
@@ -216,5 +195,8 @@ function route(){
 window.addEventListener('hashchange',route);
 const src=store.get(K_DRAFT,null);
 if(src&&typeof src==='object')S=Object.assign(blank(),src);
+/* Von der Projektseite: ?thema=… wählt das Thema vor */
+const thema=new URLSearchParams(location.search).get('thema');
+if(thema&&TOPICS.includes(thema)){S=Object.assign(blank(),S.done?{}:S,{typ:'Etwas automatisieren lassen',step:1,done:false});if(!S.topics.includes(thema))S.topics=[...S.topics,thema];save();history.replaceState(null,'',location.pathname+location.hash)}
 syncAll();route();
 }

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e2f5e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13261c" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Projekte: Excel-Automatisierung zum Anschauen</title>
+<meta name="description" content="Sechs umgesetzte Automatisierungen als kurze Vorführung: Preislisten vergleichen, Nummern zuordnen, Daten prüfen, Dateien zusammenführen, Berichte und eigene Knöpfe in Excel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="demos.css">
+<script src="config.js"></script>
+</head>
+<body>
+<main>
+  <header class="nav">
+    <a class="logo" href="index.html">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" class="s-g"/><path d="M5 11h20M5 19h20M12 5v20" stroke="var(--on)" stroke-width="2"/><rect x="13.5" y="12.5" width="10" height="5" rx="1.5" class="s-on"/></svg>
+      <span class="marke">Excel-Hilfe</span>
+    </a>
+    <div class="navl">
+      <a class="nl" href="index.html">Startseite</a>
+      <a class="btn sm" href="index.html#anfrage">Anfrage starten</a>
+    </div>
+  </header>
+
+  <section class="band phead">
+    <div class="in">
+      <h1>Projekte zum Anschauen</h1>
+      <p class="lead">Aus meinem Berufsalltag im Einkauf, nachgebaut mit erfundenen Daten.</p>
+    </div>
+  </section>
+
+  <section class="band kino">
+    <div class="in">
+      <nav class="plist" id="plist" aria-label="Projekte"></nav>
+      <div>
+        <div id="kino"></div>
+        <article class="ptext" id="ptext" aria-live="polite"></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band mehr">
+    <div class="in">
+      <h2>Außerdem umgesetzt</h2>
+      <ul>
+        <li>Abgelaufene Fristen automatisch markieren und sortieren</li>
+        <li>Preisänderungen als fertige Importdatei ausgeben</li>
+        <li>Doppelte Barcodes je Artikel zusammenführen</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer><span class="marke">Excel-Hilfe</span><span>Testversion · Impressum und Datenschutz folgen vor dem offiziellen Start</span></footer>
+</main>
+
+<script src="demos.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CFG=window.SEITE||{};
+if(CFG.MARKE)document.querySelectorAll('.marke').forEach(e=>{e.textContent=CFG.MARKE});
+const P=window.DEMOS;
+let akt=Math.max(0,P.findIndex(p=>p.id===location.hash.slice(1)));
+$('#plist').innerHTML=P.map((p,i)=>`<button type="button" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${p.icon}</svg><span>${esc(p.kurz)}</span></button>`).join('');
+const spieler=new window.Abspieler($('#kino'),P[akt]);
+function text(){
+  const p=P[akt],n=P[(akt+1)%P.length];
+  $('#ptext').innerHTML=`<h2>${esc(p.titel)}</h2>
+    <div><p>${esc(p.text)}</p><div class="tags"><span>${esc(p.fakt)}</span>${p.tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div></div>
+    <p class="you"><b>Für dich</b>${esc(p.dich)}</p>
+    <div class="cta"><a class="btn" href="index.html?thema=${encodeURIComponent(p.thema)}#anfrage">So etwas brauche ich</a><button type="button" class="btn ghost" id="weiter">Nächstes: ${esc(n.kurz)}</button></div>`;
+  $('#weiter').addEventListener('click',()=>{zeige((akt+1)%P.length);const y=$('#plist').getBoundingClientRect().top;if(y<0)window.scrollBy({top:y-12,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+  document.querySelectorAll('#plist button').forEach((b,i)=>{b.setAttribute('aria-current',String(i===akt));if(i===akt){const l=$('#plist');l.scrollTo({left:b.offsetLeft-l.offsetLeft-8,behavior:'smooth'})}});
+}
+function zeige(i){akt=i;history.replaceState(null,'','#'+P[i].id);spieler.lade(P[i]);text()}
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)zeige(+b.dataset.i)});
+window.addEventListener('hashchange',()=>{const i=P.findIndex(p=>p.id===location.hash.slice(1));if(i>=0&&i!==akt)zeige(i)});
+text();
+}
+</script>
+</body>
+</html>
