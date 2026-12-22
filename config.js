@@ -6,10 +6,17 @@ window.SEITE = {
   MARKE: 'Excel-Hilfe von Ömer',
   // WhatsApp-Nummer mit Ländervorwahl ohne + und Leerzeichen, z. B. 4915112345678. Leer = kein WhatsApp-Knopf
   WHATSAPP: '',
+  // Geschäftliche E-Mail-Adresse, z. B. 'hallo@meinedomain.de'. Leer = kein E-Mail-Link
+  EMAIL: '',
   // Foto für „Über mich“, z. B. 'foto.jpg' (Datei in denselben Ordner legen). Leer = Initiale
   FOTO: '',
-  // Gilt für alle drei Kurse. Inhalte und Umfang stehen in kurse.js
-  KURSE_PREIS: 'Zum Start kostenlos',
+  // Preis für alle drei Kurse. Leer = „Wird noch festgelegt“. Inhalte stehen in kurse.js
+  KURSE_PREIS: '',
   // Hinweis neben der Kurs-Überschrift. Leer = kein Hinweis (sobald es Termine gibt)
-  KURSE_HINWEIS: 'In Vorbereitung'
+  KURSE_HINWEIS: 'In Vorbereitung',
+  // Kostenlose Pilotprojekte: true = Startphase läuft, false = Angebot verschwindet überall von der Startseite
+  PILOT: true,
+  // Kundenstimmen, nur echte und mit Erlaubnis. Leer = Bereich bleibt ausgeblendet
+  // Aufbau: { text: 'Was gesagt wurde', name: 'Vorname', betrieb: 'Kfz-Werkstatt' },
+  STIMMEN: []
 };

@@ -1,8 +1,18 @@
 # Website Testbetrieb
 
-Startseite mit Anfrageformular (`index.html`, `app.js`), Projektseite (`projekte.html`), Kursseite (`schulungen.html`) und Dashboard (`dashboard.html`) für den Testbetrieb.
-Die animierten Vorführungen stehen in `demos.js` und `demos.css`. Dort nur erfundene Daten verwenden.
-Die drei Kurse stehen in `kurse.js` (Texte, Umfang, Musterübung), Preis und Hinweis dazu in `config.js`.
-Einstellungen nur in `config.js`. Der Empfang läuft über Google Apps Script (`google/Code.gs`, Passwort und Thema werden erst im eigenen Google-Konto eingetragen).
+Öffentliche Seiten: Startseite mit Anfrageformular (`index.html`, `app.js`), Projekte (`projekte.html`), Schulungen (`schulungen.html`). Dazu das Dashboard (`dashboard.html`, mit Passwort).
+
+| Datei | Wofür |
+|---|---|
+| `config.js` | Alle Einstellungen: Empfang, Name, WhatsApp, E-Mail, Foto, Kurspreis, Pilotangebot, Kundenstimmen |
+| `seite.js` | Gemeinsames für alle öffentlichen Seiten: Name, Kontaktlinks, Handy-Menü |
+| `demos.js`, `demos.css` | Projekte: Texte und animierte Vorführungen. Nur erfundene Daten verwenden |
+| `kurse.js` | Die drei Kurse. Leere Felder erscheinen als „Folgt noch“ |
+| `style.css`, `dashboard.css` | Gestaltung der Website und des Dashboards |
+| `google/Code.gs` | Empfang über Google Apps Script. Passwort und Mail-Adresse werden erst im eigenen Google-Konto eingetragen |
+
+**Neues Projekt:** in `demos.js` einen Eintrag nach dem Muster der anderen anlegen (`dich`, `lage`, `problem`, `loesung`, `ergebnis`, `tags`, `thema`). `kunde: true` nur bei echten Kundenprojekten.
+
+**Kundenstimmen:** nur echte und mit Erlaubnis in `config.js` unter `STIMMEN`. Solange leer, bleibt der Bereich ausgeblendet.
 
 Doku und Einrichtungsanleitung: Projektnotiz „Website Testbetrieb“ im Vault.

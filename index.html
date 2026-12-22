@@ -11,6 +11,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Excel-Automatisierung und Excel-Schulung</title>
 <meta name="description" content="Excel-Automatisierung und Excel-Kurse für kleine Betriebe und Vereine im Raum Würzburg und online.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="demos.css">
@@ -25,28 +26,30 @@
       <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" class="s-g"/><path d="M5 11h20M5 19h20M12 5v20" stroke="var(--on)" stroke-width="2"/><rect x="13.5" y="12.5" width="10" height="5" rx="1.5" class="s-on"/></svg>
       <span class="marke">Excel-Hilfe</span>
     </a>
-    <div class="navl">
+    <nav class="navl" id="nav" aria-label="Hauptmenü">
       <a class="nl" href="projekte.html">Projekte</a>
       <a class="nl" href="schulungen.html">Schulungen</a>
-      <button class="nl" data-to="ablauf">So läuft’s</button>
-      <button class="nl" data-to="ueber">Über mich</button>
-      <a class="btn sm" href="#anfrage">Anfrage starten</a>
-    </div>
+      <a class="nl" href="#ablauf">So läuft’s</a>
+      <a class="nl" href="#ueber">Über mich</a>
+    </nav>
+    <a class="btn sm" href="#anfrage">Anfrage starten</a>
+    <button type="button" class="menue" aria-expanded="false" aria-controls="nav" aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
 
   <section class="band hero">
     <div class="in">
       <div>
         <h1>Ich nehme dir wiederkehrende Excel-Arbeit ab.</h1>
-        <p class="lead"><b>Für kleine Betriebe und Vereine im Raum Würzburg und online.</b> Schick mir eine Sprachnachricht oder ein Foto. Ich sage dir ehrlich, was sich automatisieren lässt.</p>
+        <p class="wo">Für kleine Betriebe und Vereine im Raum Würzburg und online.</p>
+        <p class="lead">Schick mir eine Sprachnachricht oder ein Foto. Ich sage dir ehrlich, was sich automatisieren lässt.</p>
         <div class="cta">
           <a class="btn" href="#anfrage">Anfrage starten</a>
-          <a class="btn ghost" href="projekte.html">Projekte ansehen</a>
+          <button type="button" class="btn ghost" data-typ-preset="Weiß ich noch nicht"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Sprachnachricht aufnehmen</button>
         </div>
-        <div class="pilot"><i></i><span>Die ersten Projekte mache ich kostenlos, gegen ehrliches Feedback.</span></div>
+        <p class="pilot" data-pilot><i></i><span>Zum Start suche ich ausgewählte Pilotprojekte: kostenlos, gegen ehrliches Feedback.</span></p>
       </div>
-      <div class="art" aria-label="Illustration: Ein Handy fotografiert einen Beleg, der automatisch als neue Zeile in einer Liste für den Steuerberater landet">
-        <svg viewBox="0 0 540 440" role="img">
+      <div class="art">
+        <svg viewBox="0 0 540 440" role="img" aria-label="Illustration: Ein Handy fotografiert einen Beleg, der automatisch als neue Zeile in einer Liste für den Steuerberater landet">
           <ellipse cx="290" cy="228" rx="236" ry="196" class="s-m"/>
           <ellipse cx="380" cy="402" rx="140" ry="12" fill="#000" opacity=".08"/>
           <rect x="236" y="96" width="290" height="300" rx="20" class="s-c"/>
@@ -87,26 +90,26 @@
     </div>
   </section>
 
-  <section class="band show">
-    <div class="in">
-      <div>
-        <h2>Preisliste rein, Erhöhungen raus.</h2>
-        <p class="lead">Eines von sechs Projekten aus meinem Berufsalltag, nachgebaut mit erfundenen Daten.</p>
-        <a class="btn" href="projekte.html">Alle Projekte ansehen</a>
-      </div>
-      <div data-demo="preise"></div>
-    </div>
-  </section>
-
   <section class="band svc" id="leistungen">
     <div class="in">
       <h2>Was ich mache</h2>
       <div class="grid">
-        <div><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/><path d="M14 12l3 3-3 3"/></svg><h3>Abläufe automatisieren</h3><p>Ein Klick statt Copy-Paste.</p></div>
-        <div><svg viewBox="0 0 24 24"><path d="M4 4h16l-6 8v6l-4 2v-8z"/></svg><h3>Daten aufbereiten</h3><p>Aus Belegfotos und Exporten wird eine fertige Liste.</p></div>
-        <div><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><h3>Zahlen auswerten</h3><p>Alles auf einen Blick, in Excel oder Power BI.</p></div>
-        <div><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-8 8l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 8-8z"/></svg><h3>Dateien reparieren</h3><p>Zu langsam oder Makro kaputt? Ich bringe sie in Ordnung.</p></div>
+        <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/><path d="M14 12l3 3-3 3"/></svg><h3>Excel-Automatisierung</h3><p>Was du jede Woche von Hand machst, läuft auf Knopfdruck.</p><a href="projekte.html#nummern">Beispiel: zwei Listen verbinden</a></div>
+        <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-8 8l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 8-8z"/></svg><h3>Individuelle Excel-Lösungen</h3><p>Ich repariere und verbessere deine Dateien oder baue neue Funktionen ein.</p><a href="projekte.html#werkzeuge">Beispiel: eigene Knöpfe</a></div>
+        <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><h3>Daten und Auswertungen</h3><p>Aus vielen Listen wird eine saubere Übersicht.</p><a href="projekte.html#dateien">Beispiel: Dateien zusammenführen</a></div>
+        <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c3 3 9 3 12 0v-5"/></svg><h3>Excel-Schulungen</h3><p>Du lernst, was du für deine Arbeit wirklich brauchst.</p><a href="schulungen.html">Die drei Kurse</a></div>
       </div>
+    </div>
+  </section>
+
+  <section class="band show">
+    <div class="in">
+      <div>
+        <h2>Preisliste rein, Erhöhungen raus.</h2>
+        <p class="lead">Eines von neun Projekten aus meinem Berufsalltag, nachgebaut mit erfundenen Daten.</p>
+        <a class="btn ghost" href="projekte.html">Alle Projekte ansehen</a>
+      </div>
+      <div data-demo="preise"></div>
     </div>
   </section>
 
@@ -123,15 +126,29 @@
     <div class="in">
       <h2>So läuft’s</h2>
       <div class="flow">
-        <div><span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><h3>Du erzählst</h3><p>Fünf kurze Fragen am Handy. Sprachnachricht und Foto reichen.</p></div>
+        <div><span class="ic"><svg viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></span><h3>Du erzählst</h3><p>Ein paar kurze Fragen am Handy. Sprachnachricht und Foto reichen.</p></div>
         <div><span class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11l2 2 4-4"/></svg></span><h3>Ich schätze ein</h3><p>In der Regel weißt du innerhalb von 24 Stunden, was geht und was es kostet.</p></div>
-        <div><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M13 15l2 2 4-4"/></svg></span><h3>Du bekommst die Lösung</h3><p>Getestet und mit Anleitung auf einer Seite. In den ersten 3 Monaten behebe ich Fehler kostenlos.</p></div>
+        <div><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16M13 15l2 2 4-4"/></svg></span><h3>Du bekommst die Lösung</h3><p>Ich zeige dir, wie sie funktioniert, und bleibe danach erreichbar.</p></div>
       </div>
       <dl class="kosten" id="preise">
         <div><dt>Erstgespräch</dt><dd>kostenlos</dd></div>
-        <div><dt>Projekte in der Startphase</dt><dd>kostenlos</dd></div>
+        <div data-pilot><dt>Pilotprojekte zum Start</dt><dd>kostenlos</dd></div>
         <div><dt>Danach</dt><dd>Festpreis vorab</dd></div>
       </dl>
+    </div>
+  </section>
+
+  <section class="band vertrauen" id="vertrauen">
+    <div class="in">
+      <h2>Darauf kannst du dich verlassen</h2>
+      <ul class="punkte">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Ein Ansprechpartner</b><span>Du sprichst immer direkt mit mir.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Passend zu dir</b><span>Ich baue für deinen Ablauf, nichts von der Stange.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Klarer Umfang</b><span>Was ich baue und was es kostet, steht vorher fest.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Getestet</b><span>Du bekommst die Datei erst, wenn sie läuft.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Verständlich übergeben</b><span>Mit einer Anleitung auf einer Seite.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>3 Monate Fehlerbehebung</b><span>Läuft etwas Vereinbartes nicht, behebe ich es kostenlos. Neue Wünsche besprechen wir extra.</span></li>
+      </ul>
     </div>
   </section>
 
@@ -139,22 +156,46 @@
     <div class="in">
       <div>
         <div class="me"><div class="photo" id="foto"><b>Ö</b></div><h2>Hallo, ich bin Ömer.</h2></div>
-        <p>Hauptberuflich arbeite ich im Einkauf eines großen Unternehmens und baue dort Makros, Abgleiche und Auswertungen. Was ich zum zweiten Mal von Hand mache, versuche ich zu automatisieren.</p>
-        <p>Vor Ort im Raum Würzburg oder online. Zweimal die Woche auf dem Basketballfeld.</p>
+        <h3>Mein Beruf</h3>
+        <p>Ich arbeite im Einkauf eines großen Unternehmens. Dort baue ich Makros, Abgleiche und Auswertungen, die auch mein Team benutzt.</p>
+        <h3>Warum ich das anbiete</h3>
+        <p>Was ich zum zweiten Mal von Hand mache, versuche ich zu automatisieren. Kleine Betriebe und Vereine haben dafür selten jemanden.</p>
+        <h3>Wie ich arbeite</h3>
+        <p>Erst schaue ich mir an, wie du arbeitest, dann baue ich. Lohnt es sich nicht, sage ich dir das.</p>
         <div class="tags"><span>Excel</span><span>VBA-Makros</span><span>Power Query</span><span>Power BI</span></div>
+        <p class="privat">Vor Ort im Raum Würzburg oder online. Zweimal die Woche auf dem Basketballfeld.</p>
       </div>
-      <div class="faq" id="faqlist"></div>
+      <div>
+        <h2 class="fragen">Häufige Fragen</h2>
+        <div class="faq" id="faqlist"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band stimmen" id="stimmen" hidden>
+    <div class="in">
+      <h2>Das sagen Kunden</h2>
+      <div class="zitate" id="zitate"></div>
     </div>
   </section>
 
   <section class="band final">
     <div class="in">
-      <h2>Was hält dich auf?</h2>
-      <div class="cta"><a class="btn" href="#anfrage">Anfrage starten</a><a class="btn ghost" data-wa hidden>Lieber per WhatsApp</a></div>
+      <div data-pilot>
+        <h2>Pilotprojekte gesucht</h2>
+        <p class="lead">Ich suche ausgewählte Projekte von kleinen Betrieben und Vereinen. In dieser Startphase arbeite ich kostenlos und freue mich dafür über ehrliches Feedback.<span data-ohne-stimmen> Kundenstimmen stehen hier, sobald die ersten Projekte fertig sind.</span></p>
+      </div>
+      <h2 data-ohne-pilot hidden>Was hält dich auf?</h2>
+      <div class="cta"><a class="btn" href="#anfrage">Anfrage starten</a><a class="btn ghost" data-wa hidden>Per WhatsApp schreiben</a><a class="btn ghost" data-mail hidden>E-Mail schreiben</a></div>
     </div>
   </section>
-  <footer><span class="marke">Excel-Hilfe</span><span>Testversion · Impressum und Datenschutz folgen vor dem offiziellen Start</span></footer>
-  <a class="wa" data-wa hidden aria-label="Per WhatsApp schreiben"><svg viewBox="0 0 24 24"><path d="M4 20l1.4-4A8 8 0 1 1 8.5 19z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.4"/></svg>WhatsApp</a>
+
+  <footer>
+    <b class="marke">Excel-Hilfe</b>
+    <nav aria-label="Fußzeile"><a href="projekte.html">Projekte</a><a href="schulungen.html">Schulungen</a><a href="#anfrage">Anfrage starten</a><a data-wa hidden>WhatsApp</a><a data-mail hidden>E-Mail</a></nav>
+    <small>Testversion. Impressum und Datenschutz folgen vor dem offiziellen Start.</small>
+  </footer>
+  <a class="wa" data-wa hidden aria-label="Per WhatsApp schreiben"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.4-4A8 8 0 1 1 8.5 19z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1.2-1.4"/></svg>WhatsApp</a>
 </main>
 
 <!-- ================= FORMULAR ================= -->
@@ -168,86 +209,101 @@
       </div>
 
       <section class="step" data-s="typ">
-        <h2>Was suchst du?</h2>
-        <p class="small">Tipp an, was am besten passt.</p>
-        <div class="typ" id="c-typ"></div>
+        <h2 tabindex="-1">Was suchst du?</h2>
+        <div class="typ" id="c-typ" role="group" aria-label="Was suchst du?"></div>
       </section>
 
       <section class="step" data-s="thema" hidden>
-        <h2>Wobei kann ich dir helfen?</h2>
+        <h2 tabindex="-1">Worum geht es?</h2>
         <p class="small">Tipp alles an, was passt.</p>
-        <div class="chips" id="c-topics"></div>
+        <div class="chips" id="c-topics" role="group" aria-label="Worum geht es?"></div>
+      </section>
+
+      <section class="step" data-s="defekt" hidden>
+        <h2 tabindex="-1">Was funktioniert nicht?</h2>
+        <div class="chips" id="c-defekt" role="group" aria-label="Was funktioniert nicht?"></div>
+        <h3>Seit wann?</h3>
+        <div class="chips" id="c-seit" role="group" aria-label="Seit wann?"></div>
+        <label class="f" for="meldung">Fehlermeldung <em>(freiwillig, ein Foto geht auch)</em></label>
+        <input type="text" id="meldung" autocomplete="off">
+        <h3>Welches Excel hast du?</h3>
+        <div class="chips" id="c-excel2" role="group" aria-label="Welches Excel hast du?"></div>
       </section>
 
       <section class="step" data-s="problem" hidden>
-        <h2>Was hält dich auf?</h2>
-        <p class="small">Erzähl einfach drauflos.</p>
-        <div class="mic"><button type="button" data-mic="problem" aria-label="Sprachnachricht aufnehmen"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><b data-miclabel="problem">Tippen zum Sprechen</b></div>
-        <p class="micmsg" data-micmsg="problem" hidden></p><ul class="vlist" data-vlist="problem"></ul>
+        <h2 tabindex="-1" id="p-titel">Was hält dich auf?</h2>
+        <p class="small" id="p-hilfe">Erzähl einfach drauflos.</p>
+        <div class="mic"><button type="button" data-mic="problem" aria-label="Sprachnachricht aufnehmen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><b data-miclabel="problem" aria-live="polite">Tippen zum Sprechen</b></div>
+        <p class="micmsg" data-micmsg="problem" role="alert" hidden></p><ul class="vlist" data-vlist="problem"></ul>
         <div class="or">oder schreiben</div>
-        <textarea id="problem" placeholder="Zum Beispiel: Ich tippe jede Rechnung am Quartalsende in meine Excel-Liste ab."></textarea>
+        <textarea id="problem" aria-labelledby="p-titel"></textarea>
         <div class="up">
-          <label><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="4"/></svg>Foto machen<input type="file" id="cam" accept="image/*" capture="environment" multiple></label>
-          <label><svg viewBox="0 0 24 24"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M12 11v6M9 14l3-3 3 3"/></svg>Datei auswählen<input type="file" id="pick" accept="image/*,.xlsx,.xls,.xlsm,.csv,.pdf" multiple></label>
+          <label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="4"/></svg>Foto machen<input type="file" id="cam" accept="image/*" capture="environment" multiple aria-describedby="upinfo"></label>
+          <label><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M12 11v6M9 14l3-3 3 3"/></svg><span id="p-datei">Datei auswählen</span><input type="file" id="pick" accept="image/*,.xlsx,.xlsm,.xlsb,.xls,.ods,.csv,.pdf" multiple aria-describedby="upinfo"></label>
         </div>
+        <p class="err" id="uperr" role="alert" hidden></p>
         <div class="files" id="files"></div>
-        <p class="small">Fotos sind freiwillig. Namen und Kontonummern von Kunden bitte abdecken.</p>
+        <p class="small" id="upinfo">Fotos, Excel, CSV oder PDF, bis zu 10 Dateien mit je höchstens 15 MB. Namen und Kontonummern bitte abdecken und keine vertraulichen Firmen- oder Kundendaten hochladen.</p>
       </section>
 
       <section class="step" data-s="haeufig" hidden>
-        <h2>Wie oft machst du das?</h2>
-        <div class="chips big" id="c-freq"></div>
-        <h3>Und wie lange dauert es jedes Mal?</h3>
-        <div class="chips big" id="c-dur"></div>
-        <div class="calc" id="calc" hidden></div>
+        <h2 tabindex="-1">Wie oft machst du das?</h2>
+        <div class="chips" id="c-freq" role="group" aria-label="Wie oft machst du das?"></div>
+        <h3>Wie lange dauert es jedes Mal?</h3>
+        <div class="chips" id="c-dur" role="group" aria-label="Wie lange dauert es jedes Mal?"></div>
+        <div class="calc" id="calc" aria-live="polite" hidden></div>
+        <h3>Welches Excel hast du?</h3>
+        <div class="chips" id="c-excel" role="group" aria-label="Welches Excel hast du?"></div>
       </section>
 
       <section class="step" data-s="lernen" hidden>
-        <h2>Welcher Kurs passt zu dir?</h2>
+        <h2 tabindex="-1">Welcher Kurs passt zu dir?</h2>
         <p class="small">Für 1:1 wähle einfach die Stufe, auf der du gerade bist.</p>
-        <div class="chips big" id="c-level"></div>
+        <div class="chips big" id="c-level" role="group" aria-label="Welcher Kurs passt zu dir?"></div>
         <h3>Was interessiert dich besonders?</h3>
-        <div class="chips" id="c-lthemen"></div>
+        <div class="chips" id="c-lthemen" role="group" aria-label="Was interessiert dich besonders?"></div>
       </section>
 
       <section class="step" data-s="lernform" hidden>
-        <h2>Wie möchtest du lernen?</h2>
-        <div class="chips big" id="c-lform"></div>
-        <h3>Wofür brauchst du Excel?</h3>
-        <div class="mic"><button type="button" data-mic="lernziel" aria-label="Sprachnachricht aufnehmen"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><b data-miclabel="lernziel">Tippen zum Sprechen</b></div>
-        <p class="micmsg" data-micmsg="lernziel" hidden></p><ul class="vlist" data-vlist="lernziel"></ul>
+        <h2 tabindex="-1">Für wen ist die Schulung?</h2>
+        <div class="chips" id="c-fuer" role="group" aria-label="Für wen ist die Schulung?"></div>
+        <h3>Wie am liebsten?</h3>
+        <div class="chips" id="c-lform" role="group" aria-label="Wie am liebsten?"></div>
+        <h3 id="l-titel">Wofür wird Excel gebraucht?</h3>
+        <div class="mic"><button type="button" data-mic="lernziel" aria-label="Sprachnachricht aufnehmen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><b data-miclabel="lernziel" aria-live="polite">Tippen zum Sprechen</b></div>
+        <p class="micmsg" data-micmsg="lernziel" role="alert" hidden></p><ul class="vlist" data-vlist="lernziel"></ul>
         <div class="or">oder schreiben</div>
-        <textarea id="lernziel" placeholder="Zum Beispiel: Ich bin neu Kassenwart im Verein und will Beiträge und Ausgaben sauber führen."></textarea>
+        <textarea id="lernziel" aria-labelledby="l-titel" placeholder="Zum Beispiel: Ich bin neu Kassenwart im Verein und will Beiträge und Ausgaben sauber führen."></textarea>
       </section>
 
       <section class="step" data-s="kontakt" hidden>
-        <h2>Wie erreiche ich dich?</h2>
+        <h2 tabindex="-1">Wie erreiche ich dich?</h2>
         <label class="f" for="name">Dein Vorname</label>
         <input type="text" id="name" autocomplete="given-name">
         <label class="f" for="firm">Dein Betrieb oder Verein <em>(freiwillig)</em></label>
         <input type="text" id="firm" placeholder="Zum Beispiel: Kfz-Werkstatt" autocomplete="organization">
-        <label class="f" for="phone">Handynummer</label>
+        <label class="f" for="phone">Handynummer <em>(oder E-Mail)</em></label>
         <input type="tel" id="phone" autocomplete="tel">
-        <label class="f" for="email">E-Mail <em>(freiwillig)</em></label>
+        <label class="f" for="email">E-Mail <em>(oder Handynummer)</em></label>
         <input type="email" id="email" autocomplete="email">
         <h3 style="margin-top:18px">Wie am liebsten?</h3>
-        <div class="chips" id="c-via"></div>
+        <div class="chips" id="c-via" role="group" aria-label="Wie am liebsten?"></div>
         <label class="cons"><input type="checkbox" id="ok"><span>Ich bin einverstanden, dass meine Angaben und Dateien gespeichert werden, um meine Anfrage zu bearbeiten. Sie liegen in Ömers Google-Konto und werden nicht weitergegeben.</span></label>
-        <p class="err" id="err" hidden></p>
-        <p class="sendinfo" id="sendinfo" hidden></p>
+        <p class="err" id="err" role="alert" hidden></p>
+        <p class="sendinfo" id="sendinfo" role="status" hidden></p>
         <div class="hp" aria-hidden="true"><label for="website">Bitte leer lassen</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
       </section>
 
       <div class="done" id="done" hidden>
         <svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="46" class="s-m"/><circle cx="48" cy="48" r="32" class="s-g"/><path d="M33 49l10 10 20-22" stroke="var(--on)" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <h2 id="thx">Danke!</h2>
+        <h2 id="thx" tabindex="-1">Danke!</h2>
         <p id="thx2"></p>
         <dl class="sum" id="sum"></dl>
         <div class="row" style="justify-content:center"><a class="btn" href="#website">Zur Startseite</a><button type="button" class="btn ghost" id="again">Neue Anfrage</button></div>
       </div>
 
       <div class="fact" id="fact">
-        <button type="button" class="skip" id="skip">Weiß ich nicht</button>
+        <button type="button" class="skip" id="skip">Überspringen</button>
         <button type="submit" class="btn" id="next">Weiter</button>
       </div>
     </form>
@@ -256,6 +312,7 @@
 
 <div class="toast" id="toast" role="status" hidden></div>
 
+<script src="seite.js"></script>
 <script src="demos.js"></script>
 <script src="kurse.js"></script>
 <script src="app.js"></script>

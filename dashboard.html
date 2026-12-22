@@ -10,8 +10,10 @@
 <meta name="apple-mobile-web-app-title" content="Anfragen">
 <meta name="robots" content="noindex, nofollow">
 <title>Dashboard Anfragen</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="dashboard.css">
 <script src="config.js"></script>
 </head>
 <body>
@@ -155,8 +157,8 @@ function renderDet(){
   const meta=[r.branche,r.groesse,r.dringlich&&('Dringlichkeit: '+r.dringlich)].filter(Boolean).join(' · ');
   const fotos=r.dateien.filter(d=>d.art==='foto'),voice=r.dateien.filter(d=>d.art==='sprache'),sonst=r.dateien.filter(d=>d.art==='datei');
   const vHtml=list=>list.length?`<div class="att" style="margin-top:8px">${list.map(d=>`<span data-audio="${esc(d.id)}"><button type="button" data-play="${esc(d.id)}">Sprachnachricht abspielen${d.sek?' · '+tfmt(+d.sek):''}</button></span>`).join('')}</div>`:'';
-  const weak=r.geraete.some(g=>g==='Mac'||g==='Nur Handy')||/Browser|Kein Excel/.test(r.excel);
-  const tech=`<div class="dsec"><h3>Technik</h3><p>${esc([r.geraete.join(', '),r.excel&&('Excel: '+r.excel),r.tools.length&&('Sonst: '+r.tools.join(', '))].filter(Boolean).join(' · ')||'Keine Angabe')}</p>${weak?'<p class="small" style="color:var(--coral);font-weight:700">Achtung: Makros laufen hier nicht oder nur eingeschränkt.</p>':''}</div>`;
+  const weak=r.geraete.some(g=>g==='Mac'||g==='Nur Handy')||/Browser|Kein Excel|Mac/.test(r.excel);
+  const tech=`<div class="dsec"><h3>Technik</h3><p>${esc([r.geraete.join(', '),r.excel&&('Excel: '+r.excel),r.tools.length&&('Sonst: '+r.tools.join(', '))].filter(Boolean).join(' · ')||'Keine Angabe')}</p>${weak?'<p class="small" style="color:var(--fehler);font-weight:700">Achtung: Makros laufen hier nicht oder nur eingeschränkt.</p>':''}</div>`;
   const inhalt=isL(r)?`<div class="dsec"><h3>Wofür braucht ${esc(r.name)} Excel?</h3>${r.lernziel?`<p>${esc(r.lernziel)}</p>`:''}${vHtml(voice)}${!r.lernziel&&!voice.length?'<p class="small">Keine Angabe.</p>':''}</div>
     <div class="dsec two"><div><h3>Stand</h3><p>${esc(r.level||'Keine Angabe')}</p></div><div><h3>Wie lernen?</h3><p>${esc(r.lform||'Keine Angabe')}</p></div></div>
     <div class="dsec"><h3>Themen</h3><p>${esc(r.lthemen.join(', ')||'Keine Angabe')}</p></div>${tech}`
@@ -171,7 +173,7 @@ function renderDet(){
   <p class="small" style="margin:0">${esc([r.phone,r.email].filter(Boolean).join(' · '))}${r.via?' · möchte per '+esc(r.via)+' kontaktiert werden':''}</p>
   <div class="box">
     <div class="two"><div><label class="f" for="d-st" style="margin-top:0">Status</label><select id="d-st">${STAT.map(s=>`<option${s===r.status?' selected':''}>${esc(s)}</option>`).join('')}</select></div>
-    <div><label class="f" for="d-wv" style="margin-top:0">Wiedervorlage${due(r)?' <em style="color:var(--coral);font-weight:700;font-style:normal">fällig</em>':''}</label><input type="date" id="d-wv" value="${esc(r.wv)}"></div></div>
+    <div><label class="f" for="d-wv" style="margin-top:0">Wiedervorlage${due(r)?' <em style="color:var(--fehler);font-weight:700;font-style:normal">fällig</em>':''}</label><input type="date" id="d-wv" value="${esc(r.wv)}"></div></div>
     <input type="text" id="d-wvt" placeholder="Woran erinnern? Zum Beispiel: Am Freitag nachfassen" value="${esc(r.wvText)}" style="margin-top:10px" aria-label="Notiz zur Wiedervorlage">
     <label class="f" for="d-note">Notizen</label><textarea id="d-note" placeholder="Einschätzung, Fragen fürs Erstgespräch, Lösungsidee">${esc(r.note)}</textarea>
     <div class="row" style="margin-top:12px"><button type="button" class="btn sm" id="d-save">Speichern</button><span class="saved" id="d-saved"></span></div>

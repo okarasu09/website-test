@@ -17,6 +17,7 @@ const wert = (plan, s) => { let r; for (const p of plan.split(' ')) { const i = 
 /* ---------- Bausteine ---------- */
 const f = (ab, inhalt, cls = '') => `<i class="d-f ${cls}" data-in="${ab}">${inhalt}</i>`;
 const z = (inhalt, cls = '', attr = '') => `<span class="d-c ${cls}" ${attr}>${inhalt}</span>`;
+const zw = (vorher, nachher, ab, cls = '', attr = '') => z(`<i data-in="0-${ab}">${vorher}</i><i data-in="${ab}">${nachher}</i>`, 'zw ' + cls, attr);
 const knopf = (text, cls = '') => `<span class="d-btn ${cls}">${text}</span>`;
 function blatt(art, kopf, zeilen, kopfCls = '') {
   const abc = kopf.map((_, i) => `<span>${'ABCDEFG'[i]}</span>`).join('');
@@ -30,13 +31,20 @@ function blatt(art, kopf, zeilen, kopfCls = '') {
 const tr = '<i class="t">', te = '</i>';
 const nummer = t => t.replace(/[ .\-\/]/g, c => `${tr}${c === ' ' ? '&nbsp;' : c}${te}`);
 
-/* ---------- Die sechs Projekte ---------- */
+/* ---------- Die Projekte ----------
+   Neues Projekt: einen Block kopieren und ausfüllen. Aufbau immer gleich:
+     dich = Nutzen für Besucher, lage = Ausgangslage, problem, loesung, ergebnis, tags = Technik
+   Nur schreiben, was wirklich umgesetzt ist. Echte Kundenprojekte bekommen kunde: true
+   (nur mit Erlaubnis), dann steht bei allen Projekten dabei, ob es ein eigenes oder ein Kundenprojekt ist. */
 const DEMOS = [
 {
   id: 'preise', titel: 'Preiserhöhungen sofort sehen', kurz: 'Preislisten vergleichen',
-  text: 'Jeden Monat kommt eine neue Preisliste. Excel gleicht sie mit unseren Preisen ab und rechnet die Erhöhung in Euro und Prozent aus.',
   dich: 'Neue Liste vom Großhändler rein, und du siehst, welche Teile teurer geworden sind.',
-  tags: ['Power Query', 'Formeln'], fakt: 'Jeden Monat im Einsatz', thema: 'Daten aus meinem Programm',
+  lage: 'Jeden Monat kommt eine neue Preisliste.',
+  problem: 'Alte und neue Preise wurden mit Filtern und Hilfsspalten von Hand verglichen.',
+  loesung: 'Excel gleicht beide Listen ab und rechnet die Änderung in Euro und Prozent aus.',
+  ergebnis: 'Die größten Preissprünge stehen oben. Läuft jeden Monat.',
+  tags: ['Power Query', 'Excel-Formeln'], thema: 'Daten aus meinem Programm',
   icon: '<path d="M4 17l5-6 4 3 7-9"/><path d="M15 5h5v5"/>', datei: 'Preisvergleich.xlsx',
   schritte: [
     { t: 'Deine bisherigen Preise', ms: 2200 },
@@ -60,9 +68,12 @@ const DEMOS = [
 },
 {
   id: 'nummern', titel: 'Artikelnummern automatisch zuordnen', kurz: 'Zwei Listen verbinden',
-  text: 'Jeder Lieferant schreibt Artikelnummern anders. Ein Makro erkennt sie trotzdem und trägt die eigene Nummer ein. Unklare Fälle markiert es zum Prüfen.',
   dich: 'Lieferantenliste und eigene Liste passen zusammen, ohne Suchen von Hand.',
-  tags: ['VBA-Makro'], fakt: 'Im Einsatz', thema: 'Daten aus meinem Programm',
+  lage: 'Jeder Lieferant schreibt Artikelnummern anders: mit Punkt, Strich oder Leerzeichen.',
+  problem: 'Die normale Suche findet solche Nummern nicht. Es blieb viel Handarbeit.',
+  loesung: 'Ein Makro vergleicht nur die Zeichen, die zählen, und trägt die eigene Nummer ein.',
+  ergebnis: 'Eindeutige Treffer sind eingetragen, unklare Fälle zum Prüfen markiert.',
+  tags: ['Excel VBA'], thema: 'Daten aus meinem Programm',
   icon: '<path d="M9 15l6-6"/><path d="M11 6l1.5-1.5a4 4 0 0 1 6 6L17 12M13 18l-1.5 1.5a4 4 0 0 1-6-6L7 12"/>', datei: 'Zuordnung.xlsm',
   schritte: [
     { t: 'Zwei Listen, jede Nummer anders geschrieben', ms: 2800 },
@@ -82,9 +93,12 @@ const DEMOS = [
 },
 {
   id: 'pruefung', titel: 'Fehler in den Daten finden', kurz: 'Automatische Prüfung',
-  text: 'Eine Prüfroutine kontrolliert Zehntausende Datensätze nach festen Regeln. Heraus kommt eine Liste zum Abarbeiten.',
   dich: 'Fehlende Rechnungsnummern oder doppelte Kunden fallen auf, bevor sie Ärger machen.',
-  tags: ['Power Query', 'VBA-Makro'], fakt: 'Unter 5 statt über 20 Minuten Laufzeit', thema: 'Daten aus meinem Programm',
+  lage: 'Ein Artikelbestand mit Zehntausenden Datensätzen.',
+  problem: 'Lücken und doppelte Einträge fallen beim Durchsehen von Hand kaum auf.',
+  loesung: 'Feste Regeln prüfen jede Zeile automatisch.',
+  ergebnis: 'Eine Liste zum Abarbeiten. Die Prüfung läuft in unter 5 Minuten, anfangs waren es über 20.',
+  tags: ['Power Query', 'Excel VBA'], thema: 'Daten aus meinem Programm',
   icon: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11l2 2 4-4"/>', datei: 'Prüfroutine.xlsx',
   schritte: [
     { t: 'Eine Liste, in der drei Fehler stecken', ms: 2600 },
@@ -107,9 +121,12 @@ const DEMOS = [
 },
 {
   id: 'dateien', titel: 'Viele Dateien, eine Übersicht', kurz: 'Dateien zusammenführen',
-  text: 'Jeder im Team bewertet Lieferanten in einer eigenen Datei. Ein Makro liest alle ein, rechnet den Durchschnitt und zeigt die besten und schwächsten.',
   dich: 'Stundenzettel oder Monatsdateien landen in einer Gesamtübersicht.',
-  tags: ['VBA-Makro'], fakt: 'Einmal im Jahr, für den ganzen Einkauf', thema: 'Auswertungen & Übersichten',
+  lage: 'Einmal im Jahr bewertet jeder im Team die Lieferanten in einer eigenen Datei.',
+  problem: 'Für ein Gesamtbild müsste jemand alle Dateien öffnen und abtippen.',
+  loesung: 'Ein Makro liest alle Dateien ein und rechnet den Durchschnitt.',
+  ergebnis: 'Eine Übersicht, in der die Besten und die Schwächsten sofort zu sehen sind.',
+  tags: ['Excel VBA'], thema: 'Auswertungen & Übersichten',
   icon: '<path d="M3 5h6v5H3zM15 5h6v5h-6zM9 15h6v5H9z"/><path d="M6 10v2h12v-2M12 12v3"/>', datei: 'Gesamtübersicht.xlsm',
   schritte: [
     { t: 'Vier Leute, vier Dateien', ms: 2400 },
@@ -130,9 +147,12 @@ const DEMOS = [
 },
 {
   id: 'bericht', titel: 'Fortschritt auf einen Blick', kurz: 'Interaktiver Bericht',
-  text: 'Der Bericht zeigt Woche für Woche, was erledigt ist und was offen bleibt. Ein Klick auf ein Thema filtert alles andere mit.',
   dich: 'Umsatz, Material oder offene Rechnungen, ohne jedes Mal neu zu rechnen.',
-  tags: ['Power BI'], fakt: 'Jede Woche ein neuer Stand', thema: 'Auswertungen & Übersichten',
+  lage: 'Viele offene Punkte, die über Wochen abgearbeitet werden.',
+  problem: 'In einer Liste sieht man nicht, ob es wirklich vorangeht.',
+  loesung: 'Ein Bericht übernimmt jede Woche den neuen Stand.',
+  ergebnis: 'Erledigt und offen auf einen Blick. Ein Klick auf ein Thema filtert alles mit.',
+  tags: ['Power BI'], thema: 'Auswertungen & Übersichten',
   icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', datei: 'Wochenbericht', app: 'bi',
   schritte: [
     { t: 'Der Anfang: 1.240 offene Punkte', ms: 2400 },
@@ -156,9 +176,12 @@ const DEMOS = [
 },
 {
   id: 'werkzeuge', titel: 'Eigene Knöpfe in Excel', kurz: 'Eigene Knöpfe',
-  text: 'Meine Makros liegen in einer eigenen Registerkarte: ein Knopf je Aufgabe, dazu eine Anleitung auf einer Seite.',
   dich: 'Auch deine Vertretung kommt damit zurecht.',
-  tags: ['VBA-Makro', 'Excel-Add-in'], fakt: 'Im Einsatz', thema: 'Etwas anderes',
+  lage: 'Mehrere Makros, die das ganze Team regelmäßig braucht.',
+  problem: 'Jede Datei einzeln zu verteilen und aktuell zu halten, ist mühsam.',
+  loesung: 'Eine eigene Registerkarte in Excel, mit einem Knopf je Aufgabe.',
+  ergebnis: 'Alle nutzen dieselbe Version. Zu jedem Knopf gibt es eine Anleitung auf einer Seite.',
+  tags: ['Excel VBA', 'Excel-Add-in'], thema: 'Etwas anderes',
   icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 14h3M14 14h3"/>', datei: 'Export.xlsx',
   schritte: [
     { t: 'Ein Export, den so keiner lesen kann', ms: 2600 },
@@ -175,6 +198,78 @@ const DEMOS = [
       blatt('s-roh', [['Artikel', '', ''], ['Datum', ''], ['Betrag €', '']], d.map(([a, b, c]) => ({ z: [zw(a, a), zw('######', b), zw('####', c, 'r')] })), 'filter')
         .replace('class="d-sheet s-roh"', 'class="d-sheet s-roh" data-at="2:sauber"') +
       `<div class="d-page" data-in="3"><small>Anleitung</small><b>Liste aufräumen</b><ol><li>Export öffnen</li><li>„Meine Werkzeuge“ anklicken</li><li>„Liste aufräumen“ anklicken</li></ol><u></u><u></u></div>`;
+  }
+},
+{
+  id: 'fristen', titel: 'Abgelaufene Fristen erkennen', kurz: 'Fristen im Blick',
+  dich: 'Wartung, Verträge oder Versicherungen: Du siehst, was abgelaufen ist, ohne jedes Datum zu prüfen.',
+  lage: 'Eine lange Liste mit Enddaten, an der mehrere Leute arbeiten.',
+  problem: 'Abgelaufenes musste man Zeile für Zeile suchen und einfärben.',
+  loesung: 'Ein Makro vergleicht jedes Datum mit heute, färbt Abgelaufenes grau und sortiert nach Farbe.',
+  ergebnis: 'Alles Abgelaufene steht zusammen. Was neu dazukommt, landet zusätzlich in einer eigenen Datei.',
+  tags: ['Excel VBA'], thema: 'Auswertungen & Übersichten',
+  icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', datei: 'Fristen.xlsm',
+  schritte: [
+    { t: 'Eine Liste mit Terminen in der Zukunft und in der Vergangenheit', ms: 2800 },
+    { t: 'Ein Klick prüft jedes Datum', ms: 3200, klick: '.k-frist' },
+    { t: 'Nach Farbe sortiert: Abgelaufenes steht oben', ms: 3400, klick: '.k-farbe' },
+    { t: 'Neu Abgelaufenes kommt in eine eigene Datei', ms: 5000 }
+  ],
+  html() {
+    const d = [['Wartung Hebebühne', '30.11.2026', 'fg', 0], ['Versicherung Transporter', '31.03.2027', 'fo', 4], ['Prüfung Feuerlöscher', '15.10.2026', 'fg', 1], ['Mietvertrag Halle', '30.06.2027', 'fg', 3], ['Leasing Drucker', '28.02.2027', 'fo', 5], ['Software-Lizenz', '12.12.2026', 'fg', 2]];
+    const alt = d.filter(r => r[3] < 3);
+    return `<div class="d-tool">${knopf('Fristen prüfen', 'k-frist')}${knopf('Nach Farbe sortieren', 'k-farbe hell')}</div>` +
+      blatt('s-frist', ['Was', 'Gültig bis'], d.map(([a, b, c, p], i) => ({ pos: `0:${i} 2:${p}`, cls: c, at: p < 3 ? '1:grau' : '', z: [z(a), z(b)] }))) +
+      `<div class="d-foot">${f('1', 'Stand 22.12.2026: <b>3 abgelaufen</b>')}</div>
+      <div class="d-sheetup d-auszug" data-in="3"><b>Neu abgelaufen.xlsx</b>${alt.map(r => `<span>${r[0]}<em>${r[1]}</em></span>`).join('')}</div>`;
+  }
+},
+{
+  id: 'barcodes', titel: 'Doppelte Einträge zusammenführen', kurz: 'Doppelte bereinigen',
+  dich: 'Eine Zeile je Artikel oder Kunde, statt denselben Eintrag dreimal.',
+  lage: 'Ein Export, in dem ein Artikel mehrere Zeilen und mehrere Barcodes hat.',
+  problem: 'Mit den vielen Doppelten lässt sich die Liste nicht weiterverwenden.',
+  loesung: 'Ein Makro entfernt die Doppelten und fasst alle Barcodes eines Artikels zusammen.',
+  ergebnis: 'Eine Zeile je Artikel in einer neuen Datei. Das Original bleibt, wie es ist.',
+  tags: ['Excel VBA'], thema: 'Lager & Material',
+  icon: '<path d="M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M20 6v12"/>', datei: 'Barcodes.xlsx',
+  schritte: [
+    { t: 'Derselbe Artikel steht mehrfach in der Liste', ms: 2800 },
+    { t: 'Ein Klick, und die Doppelten werden erkannt', ms: 3400, klick: '.d-btn' },
+    { t: 'Neue Datei: eine Zeile je Artikel', ms: 5200 }
+  ],
+  html() {
+    const d = [['10471', '4012345000016'], ['10471', '4012345000023'], ['10388', '4012345000030'], ['10471', '4012345000016', 1], ['10552', '4012345000047'], ['10388', '4012345000030', 1]];
+    const n = [['10388', '4012345000030'], ['10471', '4012345000016 | 4012345000023'], ['10552', '4012345000047']];
+    return `<div class="d-tool">${knopf('Zusammenführen')}<span class="d-hint">${f('1', '2 Doppelte')}</span></div>` +
+      blatt('s-code', ['Artikel', 'Barcode'], d.map(([a, b, x]) => ({ at: x ? '1:doppelt' : '', z: [z(a), z(b)] }))) +
+      `<div class="d-foot">${f('0-2', '6 Zeilen')}</div>
+      <div class="d-neu" data-in="2"><div class="d-neubar">Ergebnis.xlsx</div>${blatt('s-code', ['Artikel', 'Barcodes'], n.map(([a, b]) => ({ z: [z(a), z(b)] })))}<div class="d-foot"><b>3 Artikel</b>, keiner doppelt</div></div>`;
+  }
+},
+{
+  id: 'import', titel: 'Neue Preise fertig zum Einlesen', kurz: 'Importdatei erstellen',
+  dich: 'Deine Excel-Daten landen in dem Format, das dein Programm braucht. Ohne Abtippen.',
+  lage: 'Geänderte Preise sollen aus einer Excel-Liste in ein anderes Programm.',
+  problem: 'Das Programm nimmt nur genau festgelegte Spalten und Schreibweisen an.',
+  loesung: 'Ein Makro sucht die richtigen Spalten, setzt das neue Datum und meldet Auffälligkeiten.',
+  ergebnis: 'Eine fertige Textdatei zum Einlesen. Die Excel-Liste bleibt unverändert.',
+  tags: ['Excel VBA'], thema: 'Daten aus meinem Programm',
+  icon: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M12 10v7M9 14l3 3 3-3"/>', datei: 'Preisänderungen.xlsx',
+  schritte: [
+    { t: 'Eine Excel-Liste mit neuen Preisen', ms: 2600 },
+    { t: 'Das Makro fragt, ab wann die Preise gelten', ms: 3200, klick: '.d-btn' },
+    { t: 'Nur die nötigen Spalten, einheitlich geschrieben', ms: 3400, klick: '.k-ok' },
+    { t: 'Fertig: eine Textdatei zum Einlesen', ms: 5200 }
+  ],
+  html() {
+    const d = [['20417', 'Bremsscheibe', '52.8', '52,80', '5-', '5,00', 'Regal 3'], ['20422', 'Ölfilter', '6.4', '6,40', '0', '0,00', 'Regal 1'], ['20431', 'Keilriemen', '17.9', '17,90', '10-', '10,00', 'bestellt'], ['20440', 'Zündkerze', '4.3', '4,30', '0', '0,00', 'Regal 2'], ['20456', 'Luftfilter', '11.2', '11,20', '5-', '5,00', ''], ['20463', 'Wischerblatt', '12.4', '12,40', '0', '0,00', 'Regal 3']];
+    const weg = 'data-at="2:weg"';
+    return `<div class="d-tool">${knopf('Importdatei erstellen')}<span class="d-hint">${f('2', 'Gültig ab 01.01.2027')}</span></div>` +
+      blatt('s-imp', ['Nr.', ['Artikel', '', weg], ['Preis', 'r'], ['Rabatt', 'r'], ['Notiz', '', weg]], d.map(([n, a, p, pp, r, rr, x]) => ({ z: [z(n, '', 'data-at="2:da"'), z(a, '', weg), zw(p, pp, 2, 'r', 'data-at="2:da"'), zw(r, rr, 2, 'r', 'data-at="2:da"'), z(x, '', weg)] }))) +
+      `<div class="d-foot"></div>
+      <div class="d-dialog" data-in="1-2"><b>Gültig ab</b><span>01.01.2027</span>${knopf('OK', 'k-ok')}</div>
+      <div class="d-neu d-text" data-in="3"><div class="d-neubar">Import.txt</div><pre>${d.map(r => `${r[0]}  01.01.2027  ${r[3].padStart(6)}  ${r[5].padStart(6)}`).join('\n')}</pre></div>`;
   }
 }
 ];
@@ -197,7 +292,7 @@ class Abspieler {
       <div class="d-stage" role="img" aria-label="${esc('Vorführung: ' + demo.titel + '. ' + demo.schritte.map(s => s.t).join('. '))}">${demo.html()}<svg class="d-cur" viewBox="0 0 24 24"><path d="M5 2l14 12-6.5.5L9.5 21z"/></svg><i class="d-ring"></i></div></div>
       <div class="d-ctrl"><button type="button" class="d-play"></button><div class="d-cap"><p></p><div class="d-segs">${demo.schritte.map((s, i) => `<button type="button" data-s="${i}" aria-label="Schritt ${i + 1} von ${n}: ${esc(s.t)}"><i></i></button>`).join('')}</div></div></div>`;
     this.b = this.w.querySelector('.d-stage');
-    this.w.querySelector('.d-play').addEventListener('click', () => { this.spielt = !this.spielt; if (this.spielt && this.ende) this.start(0); this.knopf(); this.lauf(); });
+    this.w.querySelector('.d-play').addEventListener('click', () => { this.spielt = !this.spielt; if (this.spielt && this.ende) this.start(0); this.knopf(); this.melde(); this.lauf(); });
     this.w.querySelectorAll('.d-segs button').forEach(k => k.addEventListener('click', () => { const s = +k.dataset.s; if (this.spielt) this.start(s); else this.zeige(s); }));
     this.knopf();
     if (this.spielt) this.start(0); else this.zeige(n - 1);
@@ -215,7 +310,15 @@ class Abspieler {
     if (st.klick) { this.zeigerZiel = st.klick; this.zeiger(st.klick); } else { this.ohneZeiger(); this.fertig = true; if (s) this.stelle(s); }
     this.text(); this.balken();
   }
-  text() { this.w.querySelector('.d-cap p').textContent = this.d.schritte[this.s].t; }
+  text() { this.w.querySelector('.d-cap p').textContent = this.d.schritte[this.s].t; this.melde(); }
+  /* Ansicht: vorher (Standbild), ablauf (läuft) oder nachher (Standbild) */
+  get ansicht() { return this.spielt ? 'ablauf' : this.s === 0 ? 'vorher' : this.s === this.d.schritte.length - 1 ? 'nachher' : 'ablauf'; }
+  zeigeAnsicht(a) {
+    this.spielt = a === 'ablauf'; this.knopf();
+    if (this.spielt) this.start(0); else this.zeige(a === 'vorher' ? 0 : this.d.schritte.length - 1);
+    this.lauf();
+  }
+  melde() { this.w.dispatchEvent(new CustomEvent('ansicht', { detail: this.ansicht })); }
   balken() { this.w.querySelectorAll('.d-segs i').forEach((e, i) => { e.style.transform = `scaleX(${i < this.s ? 1 : i > this.s ? 0 : Math.min(1, this.zeit / this.d.schritte[i].ms)})`; }); }
   ohneZeiger() { this.zeigerZiel = null; this.b.querySelector('.d-cur').classList.remove('on'); }
   zeiger(sel) {
@@ -278,7 +381,7 @@ class Abspieler {
   }
 }
 window.DEMOS = DEMOS;
-window.DemoBausteine = { f, z, knopf, blatt };   // für kurse.js
+window.DemoBausteine = { f, z, zw, knopf, blatt };   // für kurse.js
 window.Abspieler = Abspieler;
 document.querySelectorAll('[data-demo]').forEach(e => { const d = DEMOS.find(x => x.id === e.dataset.demo); if (d) new Abspieler(e, d); });
 })();
