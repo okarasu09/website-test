@@ -142,11 +142,9 @@
     <div class="in">
       <h2>Darauf kannst du dich verlassen</h2>
       <ul class="punkte">
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Ein Ansprechpartner</b><span>Du sprichst immer direkt mit mir.</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Passend zu dir</b><span>Ich baue für deinen Ablauf, nichts von der Stange.</span></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Klarer Umfang</b><span>Was ich baue und was es kostet, steht vorher fest.</span></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Getestet</b><span>Du bekommst die Datei erst, wenn sie läuft.</span></li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Verständlich übergeben</b><span>Mit einer Anleitung auf einer Seite.</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Anleitung dabei</b><span>Auf einer Seite, auch für deine Vertretung.</span></li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>3 Monate Fehlerbehebung</b><span>Läuft etwas Vereinbartes nicht, behebe ich es kostenlos. Neue Wünsche besprechen wir extra.</span></li>
       </ul>
     </div>
@@ -156,19 +154,34 @@
     <div class="in">
       <div>
         <div class="me"><div class="photo" id="foto"><b>Ö</b></div><h2>Hallo, ich bin Ömer.</h2></div>
-        <h3>Mein Beruf</h3>
-        <p>Ich arbeite im Einkauf eines großen Unternehmens. Dort baue ich Makros, Abgleiche und Auswertungen, die auch mein Team benutzt.</p>
-        <h3>Warum ich das anbiete</h3>
-        <p>Was ich zum zweiten Mal von Hand mache, versuche ich zu automatisieren. Kleine Betriebe und Vereine haben dafür selten jemanden.</p>
-        <h3>Wie ich arbeite</h3>
-        <p>Erst schaue ich mir an, wie du arbeitest, dann baue ich. Lohnt es sich nicht, sage ich dir das.</p>
-        <div class="tags"><span>Excel</span><span>VBA-Makros</span><span>Power Query</span><span>Power BI</span></div>
-        <p class="privat">Vor Ort im Raum Würzburg oder online. Zweimal die Woche auf dem Basketballfeld.</p>
+        <p>Ich arbeite im Einkauf eines großen Unternehmens. Excel ist dort mein tägliches Werkzeug:</p>
+        <ul class="kann">
+          <li>Große Tabellen aufbauen und pflegen</li>
+          <li>Makros in VBA, die auch mein Team benutzt</li>
+          <li>Listen abgleichen mit Power Query</li>
+          <li>Berichte in Excel und Power BI</li>
+          <li>Wiederkehrende Aufgaben automatisieren</li>
+          <li>Arbeitsabläufe ordnen</li>
+        </ul>
+        <p>Mir ist wichtig, dass du nicht einfach irgendeine Excel-Datei erhältst. Ich möchte Lösungen entwickeln, die deinen Arbeitsalltag tatsächlich erleichtern. Deshalb lege ich Wert auf eine verständliche Bedienung, eine saubere Umsetzung und eine nachvollziehbare Übergabe.</p>
       </div>
-      <div>
-        <h2 class="fragen">Häufige Fragen</h2>
-        <div class="faq" id="faqlist"></div>
+      <div class="arbeit">
+        <h2>So arbeite ich</h2>
+        <dl>
+          <div><dt>Persönlich</dt><dd>Du sprichst direkt mit mir, ohne Fachsprache.</dd></div>
+          <div><dt>Praktisch</dt><dd>Ich schaue mir erst an, wie du arbeitest. Danach baue ich.</dd></div>
+          <div><dt>Verständlich</dt><dd>Ich erkläre dir die fertige Datei Schritt für Schritt.</dd></div>
+          <div><dt>Individuell</dt><dd>So einfach wie möglich, nichts von der Stange. Lohnt es sich nicht, sage ich dir das.</dd></div>
+        </dl>
+        <p class="small">Vor Ort im Raum Würzburg oder online.</p>
       </div>
+    </div>
+  </section>
+
+  <section class="band fragen">
+    <div class="in">
+      <h2>Häufige Fragen</h2>
+      <div class="faq" id="faqlist"></div>
     </div>
   </section>
 
@@ -217,6 +230,8 @@
         <h2 tabindex="-1">Worum geht es?</h2>
         <p class="small">Tipp alles an, was passt.</p>
         <div class="chips" id="c-topics" role="group" aria-label="Worum geht es?"></div>
+        <h3>Was soll am Ende rauskommen?</h3>
+        <div class="chips" id="c-ziele" role="group" aria-label="Was soll am Ende rauskommen?"></div>
       </section>
 
       <section class="step" data-s="defekt" hidden>
@@ -257,11 +272,10 @@
       </section>
 
       <section class="step" data-s="lernen" hidden>
-        <h2 tabindex="-1">Welcher Kurs passt zu dir?</h2>
-        <p class="small">Für 1:1 wähle einfach die Stufe, auf der du gerade bist.</p>
-        <div class="chips big" id="c-level" role="group" aria-label="Welcher Kurs passt zu dir?"></div>
-        <h3>Was interessiert dich besonders?</h3>
-        <div class="chips" id="c-lthemen" role="group" aria-label="Was interessiert dich besonders?"></div>
+        <h2 tabindex="-1">Wie gut kennst du Excel?</h2>
+        <div class="chips big" id="c-level" role="group" aria-label="Wie gut kennst du Excel?"></div>
+        <h3>Was möchtest du lernen?</h3>
+        <div class="chips" id="c-lthemen" role="group" aria-label="Was möchtest du lernen?"></div>
       </section>
 
       <section class="step" data-s="lernform" hidden>

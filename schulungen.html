@@ -8,8 +8,8 @@
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex, nofollow">
-<title>Excel-Kurse: Anfänger, Profi und Experte</title>
-<meta name="description" content="Excel Grundlagen, Excel für Fortgeschrittene und Excel Automatisierung: drei Kurse mit Musterübung zum Anschauen. Im Raum Würzburg und online.">
+<title>Excel-Kurse: Grundlagen, Fortgeschrittene, Automatisierung</title>
+<meta name="description" content="Drei Excel-Kurse für Anfänger, Mittelstufe und Fortgeschrittene, mit Musterübung zum Anschauen. Im Raum Würzburg und online.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -41,13 +41,18 @@
     </div>
   </section>
 
-  <section class="band kino">
+  <section class="band kurskarten">
     <div class="in">
-      <nav class="plist stufen" id="plist" aria-label="Kurse"></nav>
-      <div>
-        <div id="kino"></div>
-        <article class="ktext" id="ktext" aria-live="polite"></article>
-      </div>
+      <div class="kkarten" id="kkarten"></div>
+      <p class="arbeitsstand" id="arbeitsstand">Die Kursinhalte werden gerade ausgearbeitet, Termine folgen. Individuelle Schulungen kannst du jetzt schon anfragen.</p>
+    </div>
+  </section>
+
+  <section class="band uebung" id="uebung">
+    <div class="in">
+      <h2>So sieht eine Übung aus</h2>
+      <nav class="plist stufen" id="plist" aria-label="Musterübungen"></nav>
+      <div id="kino"></div>
     </div>
   </section>
 
@@ -86,28 +91,32 @@
 const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CFG=window.SEITE||{};
-$('#hinweis').textContent=CFG.KURSE_HINWEIS||'';$('#hinweis').hidden=!CFG.KURSE_HINWEIS;
-const K=window.KURSE;
-const stufe=k=>`<span class="stufe">${[1,2,3].map(i=>`<i${i<=k.n?' class="an"':''}></i>`).join('')}<em>${esc(k.stufe)}</em></span>`;
-let akt=Math.max(0,K.findIndex(k=>k.id===location.hash.slice(1)));
-$('#plist').innerHTML=K.map((k,i)=>`<button type="button" data-i="${i}"><b>${stufe(k)}</b><span>${esc(k.titel)}</span></button>`).join('');
+$('#hinweis').textContent=CFG.KURSE_HINWEIS||'';$('#hinweis').hidden=$('#arbeitsstand').hidden=!CFG.KURSE_HINWEIS;
+const K=window.KURSE, offen='Folgt noch';   // leere Felder in kurse.js
+const punkte=k=>[1,2,3].map(i=>`<i${i<=k.n?' class="an"':''}></i>`).join('');
+$('#kkarten').innerHTML=K.map((k,i)=>`<article class="kkarte n${k.n}" id="${k.id}">
+  <svg class="kbild" viewBox="36 0 248 140" aria-hidden="true">${k.bild}</svg>
+  <span class="stufe">${punkte(k)}<em>Stufe ${k.n}: ${esc(k.stufe)}</em></span>
+  <h2>${esc(k.titel)}</h2>
+  <p class="fuer">${esc(k.fuer||offen)}</p>
+  <p class="nutzen"><b>Dein Ziel</b>${esc(k.ziel||offen)}</p>
+  <details open><summary>Inhalte</summary><ul>${(k.inhalte.length?k.inhalte:[offen]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
+  <dl>${[['Vorwissen',k.voraus],['Dauer',k.dauer],['Format',k.format],['Preis',CFG.KURSE_PREIS||'Wird noch festgelegt']].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b||offen)}</dd></div>`).join('')}</dl>
+  <div class="ktun"><a class="btn" href="index.html?kurs=${k.id}#anfrage">Unverbindlich anfragen</a><button type="button" class="lk" data-i="${i}">Musterübung ansehen</button></div>
+</article>`).join('');
+/* Am Handy sind die Inhalte zugeklappt, damit man die drei Kurse schnell vergleichen kann */
+const schmal=matchMedia('(max-width:700px)'),klappe=()=>document.querySelectorAll('.kkarte details').forEach(d=>{d.open=!schmal.matches});
+klappe();schmal.addEventListener('change',klappe);
+
+let akt=0;
+$('#plist').innerHTML=K.map((k,i)=>`<button type="button" data-i="${i}"><b class="stufe">${punkte(k)}<em>Stufe ${k.n}</em></b><span>${esc(k.titel)}</span></button>`).join('');
 const spieler=new window.Abspieler($('#kino'),K[akt]);
-function text(){
-  const k=K[akt],n=K[(akt+1)%K.length];
-  const offen='Folgt noch';   // leere Felder in kurse.js
-  const daten=[['Für wen',k.fuer],['Voraussetzung',k.voraus],['Dauer',k.dauer],['Format',k.format],['Preis',CFG.KURSE_PREIS||'Wird noch festgelegt']];
-  $('#ktext').innerHTML=`<h2>${esc(k.titel)}</h2>
-    <p class="nutzen"><b>Dein Ziel</b>${esc(k.ziel||offen)}</p>
-    <div><h3>Inhalte</h3><ol>${(k.inhalte.length?k.inhalte:[[offen,'']]).map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol></div>
-    <div><h3>Auf einen Blick</h3><dl>${daten.map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b||offen)}</dd></div>`).join('')}</dl></div>
-    <div class="cta"><a class="btn" href="index.html?kurs=${k.id}#anfrage">Unverbindlich vormerken</a><button type="button" class="btn ghost" id="weiter">Nächster Kurs: ${esc(n.stufe)}</button></div>`;
-  $('#weiter').addEventListener('click',()=>{zeige((akt+1)%K.length);const y=$('#plist').getBoundingClientRect().top;if(y<80)window.scrollBy({top:y-84,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
-  document.querySelectorAll('#plist button').forEach((b,i)=>{b.setAttribute('aria-current',String(i===akt));if(i===akt){const l=$('#plist');l.scrollTo({left:b.offsetLeft-l.offsetLeft-8,behavior:'smooth'})}});
-}
-function zeige(i){akt=i;history.replaceState(null,'','#'+K[i].id);spieler.lade(K[i]);text()}
+function zeige(i){if(i!==akt){akt=i;spieler.lade(K[i])}document.querySelectorAll('#plist button').forEach((b,j)=>b.setAttribute('aria-current',String(j===akt)))}
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)zeige(+b.dataset.i)});
-window.addEventListener('hashchange',()=>{const i=K.findIndex(k=>k.id===location.hash.slice(1));if(i>=0&&i!==akt)zeige(i)});
-text();
+$('#kkarten').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;zeige(+b.dataset.i);$('#uebung').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+zeige(0);
+/* Von der Startseite: schulungen.html#grundlagen springt zur Karte (erst hier, weil die Karten per Skript entstehen) */
+const ziel=location.hash&&document.getElementById(location.hash.slice(1));if(ziel)ziel.scrollIntoView();
 }
 </script>
 </body>

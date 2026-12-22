@@ -37,6 +37,7 @@ function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTim
 const AUTO='Etwas automatisieren lassen',REP='Eine Datei reparieren lassen',LERN='Excel lernen',UNKLAR='Weiß ich noch nicht';
 const TYP=[[AUTO,'Eine Aufgabe soll schneller oder von allein gehen.','<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18M13 14l2 2 4-4"/>'],[REP,'Fehler, falsche Zahlen oder viel zu langsam.','<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-8 8l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 8-8z"/>'],[LERN,'Ich oder mein Team wollen sicherer werden.','<path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c3 3 9 3 12 0v-5"/>'],[UNKLAR,'Ich erzähle dir einfach, worum es geht.','<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>']];
 const TOPICS=['Rechnungen & Belege','Buchhaltung & Steuerberater','Stundenzettel & Arbeitszeiten','Angebote & Rechnungen schreiben','Lager & Material','Auswertungen & Übersichten','Daten aus meinem Programm','Etwas anderes'];
+const ZIELE=['Eine fertige Liste','Eine Auswertung','Ein ausgefülltes Dokument','Daten für ein anderes Programm','Weniger Fehler','Weiß ich noch nicht'];
 const DEFEKT=['Fehlermeldung','Falsche Zahlen','Viel zu langsam','Makro läuft nicht','Datei öffnet nicht','Etwas anderes'];
 const SEIT=['Seit heute','Seit ein paar Tagen','Schon länger','Weiß ich nicht'];
 const EXCEL=['Microsoft 365','Ältere Kaufversion','Excel am Mac','Nur im Browser','Kein Excel','Weiß ich nicht'];
@@ -45,14 +46,14 @@ const FREQ={'Täglich':250,'Jede Woche':52,'Jeden Monat':12,'Jedes Quartal':4,'U
 const DUR={'15 Min.':.25,'30 Min.':.5,'1 Std.':1,'2 Std. oder mehr':2,'Weiß ich nicht':0};
 const OFFEN='Weiß ich noch nicht';
 const LEVEL=[...KURSE.map(k=>k.stufe),OFFEN];
-const LEVELTXT=Object.fromEntries([...KURSE.map(k=>[k.stufe,k.kurz]),[OFFEN,'Wir finden es zusammen heraus.']]);
+const LEVELTXT=Object.fromEntries([...KURSE.map(k=>[k.stufe,k.kennst]),[OFFEN,'Wir finden es zusammen heraus.']]);
 const LTHEMEN=['Grundlagen & Bedienung','Formeln (z. B. SVERWEIS)','Tabellen, Filter & Sortieren','Pivot-Tabellen','Diagramme','Makros & Automatisierung','Power Query'];
 const LFORM=['Einzeln vor Ort','Einzeln online','Kleine Gruppe'];
 const VIA=['Anruf','WhatsApp','E-Mail'];
 /* Welche Schritte je nach Anliegen kommen. Bewusst kurz, den Rest klärt Ömer im Erstgespräch */
 const WEGE={[AUTO]:['typ','thema','problem','haeufig','kontakt'],[REP]:['typ','defekt','problem','kontakt'],[LERN]:['typ','lernen','lernform','kontakt'],[UNKLAR]:['typ','problem','kontakt']};
 const PROBLEM={
-  [AUTO]:['Wie läuft es heute ab?','Was machst du von Hand, und was soll am Ende rauskommen?','Zum Beispiel: Ich tippe jede Rechnung am Quartalsende in meine Excel-Liste ab.','Datei auswählen'],
+  [AUTO]:['Wie läuft es heute ab?','Erzähl einfach, was du heute von Hand machst.','Zum Beispiel: Ich tippe jede Rechnung am Quartalsende in meine Excel-Liste ab.','Datei auswählen'],
   [REP]:['Was passiert genau?','Ein Foto vom Bildschirm hilft oft am meisten.','Zum Beispiel: Seit dem Update kommt beim Speichern eine Warnung, danach ist die Datei zu.','Beispieldatei auswählen'],
   [UNKLAR]:['Was hält dich auf?','Erzähl einfach drauflos.','Zum Beispiel: Jeden Monat sitze ich zwei Abende an den Zahlen für den Steuerberater.','Datei auswählen']
 };
@@ -62,7 +63,7 @@ const hours=(f,d)=>{const a=FREQ[f],b=DUR[d];if(!a||!b)return null;return{h:Math
 const htxt=x=>x?`${x.min?'mind. ':'ca. '}${x.h} Std./Jahr`:'';
 
 /* ---------- Formular ---------- */
-const blank=()=>({t0:Date.now(),step:0,typ:'',topics:[],problem:'',freq:'',dur:'',defekt:[],seit:'',meldung:'',excel:'',level:'',lthemen:[],lernziel:'',fuer:'',lform:'',name:'',firm:'',phone:'',email:'',via:'',ok:false,anh:0,done:false});
+const blank=()=>({t0:Date.now(),step:0,typ:'',topics:[],ziele:[],problem:'',freq:'',dur:'',defekt:[],seit:'',meldung:'',excel:'',level:'',lthemen:[],lernziel:'',fuer:'',lform:'',name:'',firm:'',phone:'',email:'',via:'',ok:false,anh:0,done:false});
 let S=blank();
 const AUD={problem:[],lernziel:[]};   // Aufnahmen: {blob,url,sek,mime}
 let FILES=[];                                  // {file,name,type,url}
@@ -70,7 +71,7 @@ let REC=null,SENDING=false;
 const path=()=>WEGE[S.typ]||WEGE[AUTO];
 
 $('#c-typ').innerHTML=TYP.map(([t,d,ic])=>`<button type="button" data-typ="${esc(t)}" aria-pressed="false"><svg viewBox="0 0 24 24">${ic}</svg><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('');
-const groups=[['c-topics','topics',TOPICS,1],['c-freq','freq',Object.keys(FREQ),0],['c-dur','dur',Object.keys(DUR),0],['c-defekt','defekt',DEFEKT,1],['c-seit','seit',SEIT,0],['c-excel','excel',EXCEL,0],['c-excel2','excel',EXCEL,0],['c-fuer','fuer',FUER,0],['c-level','level',LEVEL,0],['c-lthemen','lthemen',LTHEMEN,1],['c-lform','lform',LFORM,0],['c-via','via',VIA,0]];
+const groups=[['c-topics','topics',TOPICS,1],['c-ziele','ziele',ZIELE,1],['c-freq','freq',Object.keys(FREQ),0],['c-dur','dur',Object.keys(DUR),0],['c-defekt','defekt',DEFEKT,1],['c-seit','seit',SEIT,0],['c-excel','excel',EXCEL,0],['c-excel2','excel',EXCEL,0],['c-fuer','fuer',FUER,0],['c-level','level',LEVEL,0],['c-lthemen','lthemen',LTHEMEN,1],['c-lform','lform',LFORM,0],['c-via','via',VIA,0]];
 groups.forEach(([id,k,opts,m])=>{$('#'+id).innerHTML=opts.map(o=>`<button type="button" class="chip" data-k="${k}" data-m="${m}" data-v="${esc(o)}" aria-pressed="false">${esc(o)}${k==='level'?`<small>${esc(LEVELTXT[o])}</small>`:''}</button>`).join('')});
 const TXT=['problem','meldung','lernziel','name','firm','phone','email'];
 
@@ -205,9 +206,9 @@ $('#form').addEventListener('submit',async e=>{
     const a={typ:S.typ||UNKLAR,name,firm:S.firm.trim(),phone,email,via:S.via||(phone?'':'E-Mail'),ok:S.ok===true};
     /* Zusatzfragen ohne eigene Spalte in der Tabelle stehen als Zeilen vor dem Text */
     const zeilen=(...z)=>z.filter(Boolean).join('\n');
-    if(L)Object.assign(a,{level:S.level,lthemen:[...(KURSE.some(k=>k.stufe===S.level)?['Kurs '+S.level]:[]),...S.lthemen],lernziel:zeilen(S.fuer&&'Schulung: '+klein(S.fuer),S.lernziel.trim()),lform:S.lform});
+    if(L)Object.assign(a,{level:S.level,lthemen:[...KURSE.filter(k=>k.stufe===S.level).map(k=>'Kurs '+k.titel),...S.lthemen],lernziel:zeilen(S.fuer&&'Schulung: '+klein(S.fuer),S.lernziel.trim()),lform:S.lform});
     else if(S.typ===REP)Object.assign(a,{topics:S.defekt,problem:zeilen(S.seit&&'Problem: '+klein(S.seit),S.meldung.trim()&&'Fehlermeldung: '+S.meldung.trim(),S.problem.trim()),excel:S.excel});
-    else if(S.typ===AUTO)Object.assign(a,{topics:S.topics,problem:S.problem.trim(),freq:S.freq,dur:S.dur,excel:S.excel});
+    else if(S.typ===AUTO)Object.assign(a,{topics:S.topics,goals:S.ziele,problem:S.problem.trim(),freq:S.freq,dur:S.dur,excel:S.excel});
     else Object.assign(a,{topics:[],problem:S.problem.trim()});
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),180000);
     let j;

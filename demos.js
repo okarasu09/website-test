@@ -33,19 +33,25 @@ const nummer = t => t.replace(/[ .\-\/]/g, c => `${tr}${c === ' ' ? '&nbsp;' : c
 
 /* ---------- Die Projekte ----------
    Neues Projekt: einen Block kopieren und ausfüllen. Aufbau immer gleich:
-     dich = Nutzen für Besucher, lage = Ausgangslage, problem, loesung, ergebnis, tags = Technik
+     dich = Nutzen für Besucher, lage = Ausgangssituation, problem = Herausforderung, loesung = Umsetzung,
+     ergebnis, tags = Technologien, kat = Themen für den Filter (ab zwei Projekten erscheint das Thema)
+     bilder = Bildunterschriften für vorher und nachher. Die Bilder heißen immer bilder/<id>-vorher.webp und
+     bilder/<id>-nachher.webp und entstehen mit bilder/erzeugen.ps1 aus Excel. nachbau: true = Nachher-Bild stammt nicht
+     aus Excel (Bildschirmfoto der Vorführung), das steht dann auch auf der Seite
    Nur schreiben, was wirklich umgesetzt ist. Echte Kundenprojekte bekommen kunde: true
    (nur mit Erlaubnis), dann steht bei allen Projekten dabei, ob es ein eigenes oder ein Kundenprojekt ist. */
 const DEMOS = [
 {
-  id: 'preise', titel: 'Preiserhöhungen sofort sehen', kurz: 'Preislisten vergleichen',
-  dich: 'Neue Liste vom Großhändler rein, und du siehst, welche Teile teurer geworden sind.',
-  lage: 'Jeden Monat kommt eine neue Preisliste.',
-  problem: 'Alte und neue Preise wurden mit Filtern und Hilfsspalten von Hand verglichen.',
-  loesung: 'Excel gleicht beide Listen ab und rechnet die Änderung in Euro und Prozent aus.',
-  ergebnis: 'Die größten Preissprünge stehen oben. Läuft jeden Monat.',
+  id: 'preise', titel: 'Automatischer Preislistenvergleich',
+  dich: 'Neue Preisliste rein, und du siehst sofort, was teurer geworden ist.',
+  lage: 'Der Lieferant schickt regelmäßig eine neue Preisliste, jedes Mal in anderer Reihenfolge.',
+  problem: 'Alt und Neu mussten mit Filtern und Hilfsspalten von Hand verglichen werden. Das dauert, und kleine Erhöhungen gehen unter.',
+  loesung: 'Excel sucht zu jedem Artikel den alten und den neuen Preis und rechnet die Änderung in Euro und Prozent aus.',
+  ergebnis: 'Die größten Preissprünge stehen oben und sind markiert. Beim nächsten Mal reicht ein Klick auf „Aktualisieren“.',
   tags: ['Power Query', 'Excel-Formeln'], thema: 'Daten aus meinem Programm',
-  icon: '<path d="M4 17l5-6 4 3 7-9"/><path d="M15 5h5v5"/>', datei: 'Preisvergleich.xlsx',
+  kat: ['Preise vergleichen', 'Power Query', 'Auswertungen'],
+  bilder: { vorher: 'Zwei Listen, jede anders sortiert', nachher: 'Größte Erhöhung oben, über 10 % rot' },
+  datei: 'Preisvergleich.xlsx',
   schritte: [
     { t: 'Deine bisherigen Preise', ms: 2200 },
     { t: 'Neue Preisliste dazu, ein Klick', ms: 3400, klick: '.d-btn' },
@@ -67,14 +73,67 @@ const DEMOS = [
   }
 },
 {
-  id: 'nummern', titel: 'Artikelnummern automatisch zuordnen', kurz: 'Zwei Listen verbinden',
+  id: 'fristen', titel: 'Automatische Fristenüberwachung',
+  dich: 'Wartung, Verträge oder Versicherungen: Du siehst, was abgelaufen ist und was bald fällig wird.',
+  lage: 'Termine und Enddaten stehen in einer langen Liste, an der mehrere Leute arbeiten.',
+  problem: 'Jedes Datum musste einzeln geprüft und eingefärbt werden. Was niemand prüft, wird übersehen.',
+  loesung: 'Excel vergleicht jedes Datum mit heute. Abgelaufenes wird grau, was in 30 Tagen fällig ist, gelb. Ein Makro sortiert danach.',
+  ergebnis: 'Das Dringende steht oben. Neu Abgelaufenes landet zusätzlich in einer eigenen Datei.',
+  tags: ['Excel VBA'], thema: 'Auswertungen & Übersichten',
+  kat: ['VBA und Makros', 'Auswertungen'],
+  bilder: { vorher: 'Eine Liste ohne Überblick', nachher: 'Dringendes oben, bald Fälliges gelb' },
+  datei: 'Fristen.xlsm',
+  schritte: [
+    { t: 'Eine Liste mit Terminen, bunt gemischt', ms: 2800 },
+    { t: 'Ein Klick prüft jedes Datum', ms: 3400, klick: '.k-frist' },
+    { t: 'Sortiert: Abgelaufenes oben, dann bald Fälliges', ms: 3600, klick: '.k-farbe' },
+    { t: 'Neu Abgelaufenes kommt in eine eigene Datei', ms: 5000 }
+  ],
+  html() {
+    const d = [['Mietvertrag Halle', '30.06.2027', 5], ['Wartung Hebebühne', '30.11.2026', 1], ['Versicherung Transporter', '31.03.2027', 4], ['Prüfung Feuerlöscher', '15.10.2026', 0], ['Leasing Drucker', '10.01.2027', 3], ['Software-Lizenz', '12.12.2026', 2]];
+    const alt = d.filter(r => r[2] < 3).sort((a, b) => a[2] - b[2]);
+    return `<div class="d-tool">${knopf('Fristen prüfen', 'k-frist')}${knopf('Sortieren', 'k-farbe hell')}</div>` +
+      blatt('s-frist', ['Was', 'Gültig bis', 'Status'], d.map(([a, b, p], i) => ({ pos: `0:${i} 2:${p}`, at: p < 3 ? '1:grau' : p === 3 ? '1:bald' : '', z: [z(a), z(b), z(f('1', p < 3 ? 'abgelaufen' : p === 3 ? 'bald fällig' : 'in Ordnung'))] }))) +
+      `<div class="d-foot">${f('1', '<b>3 abgelaufen</b>, 1 bald fällig')}</div>
+      <div class="d-sheetup d-auszug" data-in="3"><b>Neu abgelaufen.xlsx</b>${alt.map(r => `<span>${r[0]}<em>${r[1]}</em></span>`).join('')}</div>`;
+  }
+},
+{
+  id: 'barcodes', titel: 'Doppelte Barcodes erkennen',
+  dich: 'Eine saubere Zeile je Artikel, und falsche Zuordnungen fallen auf.',
+  lage: 'In einer Artikelliste stehen Artikel mehrfach, mit mehreren oder denselben Barcodes.',
+  problem: 'Von Hand sieht man kaum, welche Zeile doppelt ist und welcher Barcode bei zwei Artikeln steht.',
+  loesung: 'Excel entfernt doppelte Zeilen, fasst alle Barcodes eines Artikels zusammen und markiert Barcodes, die zweimal vergeben sind.',
+  ergebnis: 'Eine Zeile je Artikel in einer neuen Datei, Auffälliges ist gelb. Das Original bleibt, wie es ist.',
+  tags: ['Excel VBA'], thema: 'Lager & Material',
+  kat: ['VBA und Makros', 'Daten aufbereiten', 'Fehler finden'],
+  bilder: { vorher: 'Sieben Zeilen, einige doppelt', nachher: 'Vier Artikel, zwei zum Prüfen' },
+  datei: 'Barcodes.xlsx',
+  schritte: [
+    { t: 'Derselbe Artikel steht mehrfach in der Liste', ms: 2800 },
+    { t: 'Ein Klick, und die Doppelten werden erkannt', ms: 3400, klick: '.d-btn' },
+    { t: 'Neue Datei: eine Zeile je Artikel, Auffälliges gelb', ms: 5200 }
+  ],
+  html() {
+    const d = [['10471', '4012345000016'], ['10471', '4012345000023'], ['10388', '4012345000030'], ['10471', '4012345000016', 1], ['10552', '4012345000047'], ['10388', '4012345000030', 1], ['10619', '4012345000047']];
+    const n = [['10388', '4012345000030'], ['10471', '4012345000016 | 4012345000023'], ['10552', '4012345000047', 1], ['10619', '4012345000047', 1]];
+    return `<div class="d-tool">${knopf('Zusammenführen')}<span class="d-hint">${f('1', '2 Doppelte')}</span></div>` +
+      blatt('s-code', ['Artikel', 'Barcode'], d.map(([a, b, x]) => ({ at: x ? '1:doppelt' : '', z: [z(a), z(b)] }))) +
+      `<div class="d-foot"></div>
+      <div class="d-neu" data-in="2"><div class="d-neubar">Ergebnis.xlsx</div>${blatt('s-code', ['Artikel', 'Barcodes'], n.map(([a, b, x]) => ({ at: x ? '2:pruefen' : '', z: [z(a), z(b)] })))}<div class="d-foot"><b>4 Artikel</b>, 1 Barcode zweimal vergeben</div></div>`;
+  }
+},
+{
+  id: 'nummern', titel: 'Artikelnummern automatisch zuordnen',
   dich: 'Lieferantenliste und eigene Liste passen zusammen, ohne Suchen von Hand.',
   lage: 'Jeder Lieferant schreibt Artikelnummern anders: mit Punkt, Strich oder Leerzeichen.',
-  problem: 'Die normale Suche findet solche Nummern nicht. Es blieb viel Handarbeit.',
+  problem: 'Die normale Suche findet solche Nummern nicht. Jede musste einzeln von Hand gesucht werden.',
   loesung: 'Ein Makro vergleicht nur die Zeichen, die zählen, und trägt die eigene Nummer ein.',
   ergebnis: 'Eindeutige Treffer sind eingetragen, unklare Fälle zum Prüfen markiert.',
   tags: ['Excel VBA'], thema: 'Daten aus meinem Programm',
-  icon: '<path d="M9 15l6-6"/><path d="M11 6l1.5-1.5a4 4 0 0 1 6 6L17 12M13 18l-1.5 1.5a4 4 0 0 1-6-6L7 12"/>', datei: 'Zuordnung.xlsm',
+  kat: ['VBA und Makros', 'Daten aufbereiten'],
+  bilder: { vorher: 'Jede Nummer anders geschrieben', nachher: 'Zugeordnet, Unklares gelb' },
+  datei: 'Zuordnung.xlsm',
   schritte: [
     { t: 'Zwei Listen, jede Nummer anders geschrieben', ms: 2800 },
     { t: 'Ein Klick startet das Makro', ms: 2600, klick: '.d-btn' },
@@ -92,14 +151,16 @@ const DEMOS = [
   }
 },
 {
-  id: 'pruefung', titel: 'Fehler in den Daten finden', kurz: 'Automatische Prüfung',
+  id: 'pruefung', titel: 'Fehler in den Daten finden',
   dich: 'Fehlende Rechnungsnummern oder doppelte Kunden fallen auf, bevor sie Ärger machen.',
   lage: 'Ein Artikelbestand mit Zehntausenden Datensätzen.',
   problem: 'Lücken und doppelte Einträge fallen beim Durchsehen von Hand kaum auf.',
   loesung: 'Feste Regeln prüfen jede Zeile automatisch.',
   ergebnis: 'Eine Liste zum Abarbeiten. Die Prüfung läuft in unter 5 Minuten, anfangs waren es über 20.',
   tags: ['Power Query', 'Excel VBA'], thema: 'Daten aus meinem Programm',
-  icon: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11l2 2 4-4"/>', datei: 'Prüfroutine.xlsx',
+  kat: ['Fehler finden', 'Power Query'],
+  bilder: { vorher: 'Drei Fehler, kaum zu sehen', nachher: 'Eine Liste zum Abarbeiten' },
+  datei: 'Prüfroutine.xlsx',
   schritte: [
     { t: 'Eine Liste, in der drei Fehler stecken', ms: 2600 },
     { t: 'Feste Regeln prüfen jede Zeile', ms: 4200, klick: '.d-btn' },
@@ -120,14 +181,16 @@ const DEMOS = [
   }
 },
 {
-  id: 'dateien', titel: 'Viele Dateien, eine Übersicht', kurz: 'Dateien zusammenführen',
+  id: 'dateien', titel: 'Viele Dateien, eine Übersicht',
   dich: 'Stundenzettel oder Monatsdateien landen in einer Gesamtübersicht.',
   lage: 'Einmal im Jahr bewertet jeder im Team die Lieferanten in einer eigenen Datei.',
   problem: 'Für ein Gesamtbild müsste jemand alle Dateien öffnen und abtippen.',
   loesung: 'Ein Makro liest alle Dateien ein und rechnet den Durchschnitt.',
   ergebnis: 'Eine Übersicht, in der die Besten und die Schwächsten sofort zu sehen sind.',
   tags: ['Excel VBA'], thema: 'Auswertungen & Übersichten',
-  icon: '<path d="M3 5h6v5H3zM15 5h6v5h-6zM9 15h6v5H9z"/><path d="M6 10v2h12v-2M12 12v3"/>', datei: 'Gesamtübersicht.xlsm',
+  kat: ['VBA und Makros', 'Auswertungen'],
+  bilder: { vorher: 'Eine von vier Dateien', nachher: 'Alle Noten mit Durchschnitt' },
+  datei: 'Gesamtübersicht.xlsm',
   schritte: [
     { t: 'Vier Leute, vier Dateien', ms: 2400 },
     { t: 'Ein Makro liest alle ein', ms: 4200, klick: '.d-btn' },
@@ -146,14 +209,16 @@ const DEMOS = [
   }
 },
 {
-  id: 'bericht', titel: 'Fortschritt auf einen Blick', kurz: 'Interaktiver Bericht',
+  id: 'bericht', titel: 'Fortschritt auf einen Blick',
   dich: 'Umsatz, Material oder offene Rechnungen, ohne jedes Mal neu zu rechnen.',
   lage: 'Viele offene Punkte, die über Wochen abgearbeitet werden.',
   problem: 'In einer Liste sieht man nicht, ob es wirklich vorangeht.',
-  loesung: 'Ein Bericht übernimmt jede Woche den neuen Stand.',
+  loesung: 'Ein Bericht in Power BI übernimmt jede Woche den neuen Stand.',
   ergebnis: 'Erledigt und offen auf einen Blick. Ein Klick auf ein Thema filtert alles mit.',
   tags: ['Power BI'], thema: 'Auswertungen & Übersichten',
-  icon: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', datei: 'Wochenbericht', app: 'bi',
+  kat: ['Auswertungen'],
+  bilder: { vorher: 'Lange Liste offener Punkte', nachher: 'Offen und erledigt auf einen Blick', nachbau: true },
+  datei: 'Wochenbericht', app: 'bi',
   schritte: [
     { t: 'Der Anfang: 1.240 offene Punkte', ms: 2400 },
     { t: 'Jede Woche kommt ein neuer Stand dazu', ms: 4200 },
@@ -175,14 +240,16 @@ const DEMOS = [
   linie: { 0: [[1240], 1300], 1: [[1240, 1010, 790, 560, 420, 310], 1300], 2: [[320, 250, 170, 110, 70, 48], 340] }
 },
 {
-  id: 'werkzeuge', titel: 'Eigene Knöpfe in Excel', kurz: 'Eigene Knöpfe',
+  id: 'werkzeuge', titel: 'Eigene Knöpfe in Excel',
   dich: 'Auch deine Vertretung kommt damit zurecht.',
   lage: 'Mehrere Makros, die das ganze Team regelmäßig braucht.',
   problem: 'Jede Datei einzeln zu verteilen und aktuell zu halten, ist mühsam.',
   loesung: 'Eine eigene Registerkarte in Excel, mit einem Knopf je Aufgabe.',
   ergebnis: 'Alle nutzen dieselbe Version. Zu jedem Knopf gibt es eine Anleitung auf einer Seite.',
   tags: ['Excel VBA', 'Excel-Add-in'], thema: 'Etwas anderes',
-  icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 14h3M14 14h3"/>', datei: 'Export.xlsx',
+  kat: ['VBA und Makros'],
+  bilder: { vorher: 'Ein Export, den keiner lesen kann', nachher: 'Dieselbe Liste nach einem Klick' },
+  datei: 'Export.xlsx',
   schritte: [
     { t: 'Ein Export, den so keiner lesen kann', ms: 2600 },
     { t: 'Eigene Registerkarte öffnen', ms: 2800, klick: '.k-tab' },
@@ -201,61 +268,16 @@ const DEMOS = [
   }
 },
 {
-  id: 'fristen', titel: 'Abgelaufene Fristen erkennen', kurz: 'Fristen im Blick',
-  dich: 'Wartung, Verträge oder Versicherungen: Du siehst, was abgelaufen ist, ohne jedes Datum zu prüfen.',
-  lage: 'Eine lange Liste mit Enddaten, an der mehrere Leute arbeiten.',
-  problem: 'Abgelaufenes musste man Zeile für Zeile suchen und einfärben.',
-  loesung: 'Ein Makro vergleicht jedes Datum mit heute, färbt Abgelaufenes grau und sortiert nach Farbe.',
-  ergebnis: 'Alles Abgelaufene steht zusammen. Was neu dazukommt, landet zusätzlich in einer eigenen Datei.',
-  tags: ['Excel VBA'], thema: 'Auswertungen & Übersichten',
-  icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>', datei: 'Fristen.xlsm',
-  schritte: [
-    { t: 'Eine Liste mit Terminen in der Zukunft und in der Vergangenheit', ms: 2800 },
-    { t: 'Ein Klick prüft jedes Datum', ms: 3200, klick: '.k-frist' },
-    { t: 'Nach Farbe sortiert: Abgelaufenes steht oben', ms: 3400, klick: '.k-farbe' },
-    { t: 'Neu Abgelaufenes kommt in eine eigene Datei', ms: 5000 }
-  ],
-  html() {
-    const d = [['Wartung Hebebühne', '30.11.2026', 'fg', 0], ['Versicherung Transporter', '31.03.2027', 'fo', 4], ['Prüfung Feuerlöscher', '15.10.2026', 'fg', 1], ['Mietvertrag Halle', '30.06.2027', 'fg', 3], ['Leasing Drucker', '28.02.2027', 'fo', 5], ['Software-Lizenz', '12.12.2026', 'fg', 2]];
-    const alt = d.filter(r => r[3] < 3);
-    return `<div class="d-tool">${knopf('Fristen prüfen', 'k-frist')}${knopf('Nach Farbe sortieren', 'k-farbe hell')}</div>` +
-      blatt('s-frist', ['Was', 'Gültig bis'], d.map(([a, b, c, p], i) => ({ pos: `0:${i} 2:${p}`, cls: c, at: p < 3 ? '1:grau' : '', z: [z(a), z(b)] }))) +
-      `<div class="d-foot">${f('1', 'Stand 22.12.2026: <b>3 abgelaufen</b>')}</div>
-      <div class="d-sheetup d-auszug" data-in="3"><b>Neu abgelaufen.xlsx</b>${alt.map(r => `<span>${r[0]}<em>${r[1]}</em></span>`).join('')}</div>`;
-  }
-},
-{
-  id: 'barcodes', titel: 'Doppelte Einträge zusammenführen', kurz: 'Doppelte bereinigen',
-  dich: 'Eine Zeile je Artikel oder Kunde, statt denselben Eintrag dreimal.',
-  lage: 'Ein Export, in dem ein Artikel mehrere Zeilen und mehrere Barcodes hat.',
-  problem: 'Mit den vielen Doppelten lässt sich die Liste nicht weiterverwenden.',
-  loesung: 'Ein Makro entfernt die Doppelten und fasst alle Barcodes eines Artikels zusammen.',
-  ergebnis: 'Eine Zeile je Artikel in einer neuen Datei. Das Original bleibt, wie es ist.',
-  tags: ['Excel VBA'], thema: 'Lager & Material',
-  icon: '<path d="M4 6v12M8 6v12M11 6v12M15 6v12M18 6v12M20 6v12"/>', datei: 'Barcodes.xlsx',
-  schritte: [
-    { t: 'Derselbe Artikel steht mehrfach in der Liste', ms: 2800 },
-    { t: 'Ein Klick, und die Doppelten werden erkannt', ms: 3400, klick: '.d-btn' },
-    { t: 'Neue Datei: eine Zeile je Artikel', ms: 5200 }
-  ],
-  html() {
-    const d = [['10471', '4012345000016'], ['10471', '4012345000023'], ['10388', '4012345000030'], ['10471', '4012345000016', 1], ['10552', '4012345000047'], ['10388', '4012345000030', 1]];
-    const n = [['10388', '4012345000030'], ['10471', '4012345000016 | 4012345000023'], ['10552', '4012345000047']];
-    return `<div class="d-tool">${knopf('Zusammenführen')}<span class="d-hint">${f('1', '2 Doppelte')}</span></div>` +
-      blatt('s-code', ['Artikel', 'Barcode'], d.map(([a, b, x]) => ({ at: x ? '1:doppelt' : '', z: [z(a), z(b)] }))) +
-      `<div class="d-foot">${f('0-2', '6 Zeilen')}</div>
-      <div class="d-neu" data-in="2"><div class="d-neubar">Ergebnis.xlsx</div>${blatt('s-code', ['Artikel', 'Barcodes'], n.map(([a, b]) => ({ z: [z(a), z(b)] })))}<div class="d-foot"><b>3 Artikel</b>, keiner doppelt</div></div>`;
-  }
-},
-{
-  id: 'import', titel: 'Neue Preise fertig zum Einlesen', kurz: 'Importdatei erstellen',
+  id: 'import', titel: 'Neue Preise fertig zum Einlesen',
   dich: 'Deine Excel-Daten landen in dem Format, das dein Programm braucht. Ohne Abtippen.',
   lage: 'Geänderte Preise sollen aus einer Excel-Liste in ein anderes Programm.',
   problem: 'Das Programm nimmt nur genau festgelegte Spalten und Schreibweisen an.',
   loesung: 'Ein Makro sucht die richtigen Spalten, setzt das neue Datum und meldet Auffälligkeiten.',
   ergebnis: 'Eine fertige Textdatei zum Einlesen. Die Excel-Liste bleibt unverändert.',
   tags: ['Excel VBA'], thema: 'Daten aus meinem Programm',
-  icon: '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M12 10v7M9 14l3 3 3-3"/>', datei: 'Preisänderungen.xlsx',
+  kat: ['VBA und Makros', 'Daten aufbereiten'],
+  bilder: { vorher: 'Die Excel-Liste mit neuen Preisen', nachher: 'Fertige Textdatei zum Einlesen', nachbau: true },
+  datei: 'Preisänderungen.xlsx',
   schritte: [
     { t: 'Eine Excel-Liste mit neuen Preisen', ms: 2600 },
     { t: 'Das Makro fragt, ab wann die Preise gelten', ms: 3200, klick: '.d-btn' },
@@ -292,7 +314,7 @@ class Abspieler {
       <div class="d-stage" role="img" aria-label="${esc('Vorführung: ' + demo.titel + '. ' + demo.schritte.map(s => s.t).join('. '))}">${demo.html()}<svg class="d-cur" viewBox="0 0 24 24"><path d="M5 2l14 12-6.5.5L9.5 21z"/></svg><i class="d-ring"></i></div></div>
       <div class="d-ctrl"><button type="button" class="d-play"></button><div class="d-cap"><p></p><div class="d-segs">${demo.schritte.map((s, i) => `<button type="button" data-s="${i}" aria-label="Schritt ${i + 1} von ${n}: ${esc(s.t)}"><i></i></button>`).join('')}</div></div></div>`;
     this.b = this.w.querySelector('.d-stage');
-    this.w.querySelector('.d-play').addEventListener('click', () => { this.spielt = !this.spielt; if (this.spielt && this.ende) this.start(0); this.knopf(); this.melde(); this.lauf(); });
+    this.w.querySelector('.d-play').addEventListener('click', () => { this.spielt = !this.spielt; if (this.spielt && this.ende) this.start(0); this.knopf(); this.lauf(); });
     this.w.querySelectorAll('.d-segs button').forEach(k => k.addEventListener('click', () => { const s = +k.dataset.s; if (this.spielt) this.start(s); else this.zeige(s); }));
     this.knopf();
     if (this.spielt) this.start(0); else this.zeige(n - 1);
@@ -310,15 +332,7 @@ class Abspieler {
     if (st.klick) { this.zeigerZiel = st.klick; this.zeiger(st.klick); } else { this.ohneZeiger(); this.fertig = true; if (s) this.stelle(s); }
     this.text(); this.balken();
   }
-  text() { this.w.querySelector('.d-cap p').textContent = this.d.schritte[this.s].t; this.melde(); }
-  /* Ansicht: vorher (Standbild), ablauf (läuft) oder nachher (Standbild) */
-  get ansicht() { return this.spielt ? 'ablauf' : this.s === 0 ? 'vorher' : this.s === this.d.schritte.length - 1 ? 'nachher' : 'ablauf'; }
-  zeigeAnsicht(a) {
-    this.spielt = a === 'ablauf'; this.knopf();
-    if (this.spielt) this.start(0); else this.zeige(a === 'vorher' ? 0 : this.d.schritte.length - 1);
-    this.lauf();
-  }
-  melde() { this.w.dispatchEvent(new CustomEvent('ansicht', { detail: this.ansicht })); }
+  text() { this.w.querySelector('.d-cap p').textContent = this.d.schritte[this.s].t; }
   balken() { this.w.querySelectorAll('.d-segs i').forEach((e, i) => { e.style.transform = `scaleX(${i < this.s ? 1 : i > this.s ? 0 : Math.min(1, this.zeit / this.d.schritte[i].ms)})`; }); }
   ohneZeiger() { this.zeigerZiel = null; this.b.querySelector('.d-cur').classList.remove('on'); }
   zeiger(sel) {

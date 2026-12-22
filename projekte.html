@@ -8,13 +8,14 @@
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex, nofollow">
-<title>Projekte: Excel-Automatisierung zum Anschauen</title>
-<meta name="description" content="Neun umgesetzte Automatisierungen mit Ausgangslage, Lösung und Ergebnis: Preislisten vergleichen, Fristen prüfen, Doppelte zusammenführen, Berichte und mehr.">
+<title>Projekte: Excel-Lösungen mit Vorher und Nachher</title>
+<meta name="description" content="Neun Excel-Lösungen mit Ausgangssituation, Umsetzung und Ergebnis: Preislistenvergleich, Fristenüberwachung, doppelte Barcodes und mehr. Mit Bildern aus Excel.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="demos.css">
 <script src="config.js"></script>
+<script>if(location.hash.length>1)document.documentElement.className='einzeln-direkt'   /* Direktlink auf ein Projekt: nicht erst die Übersicht zeigen */</script>
 </head>
 <body>
 <main>
@@ -33,23 +34,42 @@
     <button type="button" class="menue" aria-expanded="false" aria-controls="nav" aria-label="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </header>
 
-  <section class="band phead">
-    <div class="in">
-      <h1>Projekte zum Anschauen</h1>
-      <p class="lead">Aus meinem Berufsalltag im Einkauf, nachgebaut mit erfundenen Daten.</p>
-    </div>
-  </section>
-
-  <section class="band kino">
-    <div class="in">
-      <nav class="plist" id="plist" aria-label="Projekte"></nav>
-      <div>
-        <div class="schalter" id="schalter" role="group" aria-label="Ansicht der Vorführung"><button type="button" data-a="vorher">Vorher</button><button type="button" data-a="ablauf">Ablauf</button><button type="button" data-a="nachher">Nachher</button></div>
-        <div id="kino"></div>
-        <article class="ptext" id="ptext" aria-live="polite"></article>
+  <div id="uebersicht">
+    <section class="band phead">
+      <div class="in">
+        <h1>Was ich mit Excel löse</h1>
+        <p class="lead">Lösungen aus meinem Berufsalltag, nachgebaut mit erfundenen Daten. Tipp auf ein Projekt und sieh dir Vorher und Nachher an.</p>
       </div>
-    </div>
-  </section>
+    </section>
+    <section class="band galerie">
+      <div class="in">
+        <div class="filter" id="filter" role="group" aria-label="Nach Thema filtern"></div>
+        <p class="nurvor" id="anzahl" role="status"></p>
+        <ul class="pgrid" id="pgrid"></ul>
+      </div>
+    </section>
+  </div>
+
+  <article id="detail" hidden>
+    <section class="band phead dkopf">
+      <div class="in">
+        <a class="zurueck" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Alle Projekte</a>
+        <h1 id="d-titel" tabindex="-1"></h1>
+        <p class="lead" id="d-nutzen"></p>
+      </div>
+    </section>
+    <section class="band dbilder"><div class="in" id="d-bilder"></div></section>
+    <section class="band dfall">
+      <div class="in">
+        <div id="d-text"></div>
+        <div>
+          <h2>So läuft es ab</h2>
+          <div id="kino"></div>
+        </div>
+      </div>
+      <nav class="in blaettern" id="d-weiter" aria-label="Weitere Projekte"></nav>
+    </section>
+  </article>
 
   <section class="band final">
     <div class="in">
@@ -71,29 +91,49 @@
 <script src="demos.js"></script>
 <script>
 {
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const P=window.DEMOS;
-let akt=Math.max(0,P.findIndex(p=>p.id===location.hash.slice(1)));
-$('#plist').innerHTML=P.map((p,i)=>`<button type="button" data-i="${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${p.icon}</svg><span>${esc(p.kurz)}</span></button>`).join('');
+const P=window.DEMOS, TITEL=document.title;
 const gemischt=P.some(p=>p.kunde);   // Kennzeichnung erst, wenn es echte Kundenprojekte gibt
-$('#kino').addEventListener('ansicht',e=>document.querySelectorAll('#schalter button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.a===e.detail))));
-const spieler=new window.Abspieler($('#kino'),P[akt]);
-$('#schalter').addEventListener('click',e=>{const b=e.target.closest('button');if(b)spieler.zeigeAnsicht(b.dataset.a)});
-function text(){
-  const p=P[akt],n=P[(akt+1)%P.length];
-  $('#ptext').innerHTML=`${gemischt?`<span class="herkunft">${p.kunde?'Kundenprojekt':'Eigenes Projekt'}</span>`:''}<h2>${esc(p.titel)}</h2>
-    <p class="nutzen"><b>Dein Nutzen</b>${esc(p.dich)}</p>
-    <dl class="fall">${[['Ausgangslage',p.lage],['Problem',p.problem],['Lösung',p.loesung],['Ergebnis',p.ergebnis]].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
-    <p class="technik">Umgesetzt mit ${p.tags.map(t=>`<span>${esc(t)}</span>`).join(' ')}</p>
-    <div class="cta"><a class="btn" href="index.html?thema=${encodeURIComponent(p.thema)}#anfrage">So etwas brauche ich</a><button type="button" class="btn ghost" id="weiter">Nächstes: ${esc(n.kurz)}</button></div>`;
-  $('#weiter').addEventListener('click',()=>{zeige((akt+1)%P.length);const y=$('#plist').getBoundingClientRect().top;if(y<80)window.scrollBy({top:y-84,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
-  document.querySelectorAll('#plist button').forEach((b,i)=>{b.setAttribute('aria-current',String(i===akt));if(i===akt){const l=$('#plist');l.scrollTo({left:b.offsetLeft-l.offsetLeft-8,behavior:'smooth'})}});
+const herkunft=p=>gemischt?`<span class="herkunft">${p.kunde?'Kundenprojekt':'Eigenes Projekt'}</span>`:'';
+const bild=(p,a)=>`bilder/${p.id}-${a}.webp`;
+
+/* Übersicht */
+$('#pgrid').innerHTML=P.map((p,i)=>`<li data-i="${i}"><a class="pkarte" href="#${p.id}"><img src="${bild(p,'nachher')}" width="1120" height="560" alt=""${i>2?' loading="lazy"':''}><div>${herkunft(p)}<h2>${esc(p.titel)}</h2><p>${esc(p.dich)}</p><span class="mini">${p.tags.map(esc).join(' · ')}</span></div></a></li>`).join('');
+const zaehl={};P.forEach(p=>p.kat.forEach(k=>zaehl[k]=(zaehl[k]||0)+1));
+const KAT=['Alle',...Object.keys(zaehl).filter(k=>zaehl[k]>1).sort((a,b)=>zaehl[b]-zaehl[a])];
+$('#filter').innerHTML=KAT.map((k,i)=>`<button type="button" aria-pressed="${!i}">${esc(k)}</button>`).join('');
+$('#filter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const k=b.textContent;let n=0;
+  $$('#filter button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  $$('#pgrid li').forEach(l=>{l.hidden=k!=='Alle'&&!P[+l.dataset.i].kat.includes(k);if(!l.hidden)n++});
+  $('#anzahl').textContent=`${n} Projekte`;
+});
+
+/* Ein Projekt */
+let spieler=null,oben=0;
+function zeige(i){
+  const p=P[i],v=P[(i+P.length-1)%P.length],n=P[(i+1)%P.length];
+  document.title=p.titel+' | Projekte';
+  $('#d-titel').textContent=p.titel;$('#d-nutzen').textContent=p.dich;
+  $('#d-bilder').innerHTML=['vorher','nachher'].map(a=>{const nach=a==='nachher',bau=nach&&p.bilder.nachbau;
+    return `<figure class="xbild ${a}"><figcaption><b>${nach?'Nachher':'Vorher'}</b><span>${esc(p.bilder[a])}</span></figcaption><img src="${bild(p,a)}" width="1120" height="560" alt="${esc((bau?'Nachgebaute Ansicht: ':'Tabelle in Excel: ')+p.bilder[a])}"><small>${bau?'Nachgebaute Ansicht':'Direkt aus Excel'}, erfundene Daten</small></figure>`}).join('');
+  $('#d-text').innerHTML=`${herkunft(p)}<dl class="fall">${[['Ausgangssituation',p.lage],['Herausforderung',p.problem],['Umsetzung',p.loesung],['Ergebnis',p.ergebnis]].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>
+    <p class="technik">Technologien ${p.tags.map(t=>`<span>${esc(t)}</span>`).join(' ')}</p>
+    <div class="cta"><a class="btn" href="index.html?thema=${encodeURIComponent(p.thema)}#anfrage">So etwas brauche ich</a></div>`;
+  $('#d-weiter').innerHTML=`<a href="#${v.id}"><small>Zurück</small>${esc(v.titel)}</a><a href="#${n.id}"><small>Weiter</small>${esc(n.titel)}</a>`;
+  if(spieler)spieler.lade(p);else spieler=new window.Abspieler($('#kino'),p);
 }
-function zeige(i){akt=i;history.replaceState(null,'','#'+P[i].id);spieler.lade(P[i]);text()}
-$('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)zeige(+b.dataset.i)});
-window.addEventListener('hashchange',()=>{const i=P.findIndex(p=>p.id===location.hash.slice(1));if(i>=0&&i!==akt)zeige(i)});
-text();
+function route(start){
+  const i=P.findIndex(p=>p.id===location.hash.slice(1)),war=!$('#detail').hidden;
+  if(!war)oben=start===true?0:scrollY;
+  document.documentElement.className='';
+  $('#uebersicht').hidden=i>=0;$('#detail').hidden=i<0;
+  if(i>=0){zeige(i);scrollTo(0,0);if(start!==true)$('#d-titel').focus({preventScroll:true})}
+  else{document.title=TITEL;if(war)scrollTo(0,oben)}
+}
+addEventListener('hashchange',route);
+route(true);
 }
 </script>
 </body>
