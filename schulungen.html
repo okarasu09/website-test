@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e2f5e9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13261c" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<title>Excel-Kurse: Anfänger, Profi und Experte</title>
+<meta name="description" content="Drei Excel-Kurse für Anfänger, Profis und Experten, mit Musterübung zum Anschauen. Im Raum Würzburg und online.">
+<link rel="preload" href="fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="demos.css">
+<script src="config.js"></script>
+</head>
+<body>
+<main>
+  <header class="nav">
+    <a class="logo" href="index.html">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" class="s-g"/><path d="M5 11h20M5 19h20M12 5v20" stroke="var(--on)" stroke-width="2"/><rect x="13.5" y="12.5" width="10" height="5" rx="1.5" class="s-on"/></svg>
+      <span class="marke">Excel-Hilfe</span>
+    </a>
+    <div class="navl">
+      <a class="nl" href="index.html">Startseite</a>
+      <a class="nl" href="projekte.html">Projekte</a>
+      <a class="btn sm" href="index.html#anfrage">Anfrage starten</a>
+    </div>
+  </header>
+
+  <section class="band phead">
+    <div class="in">
+      <span class="bald" id="hinweis" hidden></span>
+      <h1>Drei Excel-Kurse</h1>
+      <p class="lead">Einzeln oder in kleiner Gruppe, im Raum Würzburg oder online.</p>
+    </div>
+  </section>
+
+  <section class="band kino">
+    <div class="in">
+      <nav class="plist stufen" id="plist" aria-label="Kurse"></nav>
+      <div>
+        <div id="kino"></div>
+        <article class="ktext" id="ktext" aria-live="polite"></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="band mehr">
+    <div class="in">
+      <h2>In jedem Kurs</h2>
+      <ul>
+        <li>Üben an deinen eigenen Dateien</li>
+        <li>Übungsdatei zum Mitnehmen</li>
+        <li>Spickzettel auf einer Seite</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer><span class="marke">Excel-Hilfe</span><span>Testversion · Impressum und Datenschutz folgen vor dem offiziellen Start</span></footer>
+</main>
+
+<script src="demos.js"></script>
+<script src="kurse.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CFG=window.SEITE||{};
+if(CFG.MARKE)document.querySelectorAll('.marke').forEach(e=>{e.textContent=CFG.MARKE});
+if(CFG.KURSE_HINWEIS){$('#hinweis').textContent=CFG.KURSE_HINWEIS;$('#hinweis').hidden=false}
+const K=window.KURSE;
+const stufe=k=>`<span class="stufe">${[1,2,3].map(i=>`<i${i<=k.n?' class="an"':''}></i>`).join('')}<em>${esc(k.stufe)}</em></span>`;
+let akt=Math.max(0,K.findIndex(k=>k.id===location.hash.slice(1)));
+$('#plist').innerHTML=K.map((k,i)=>`<button type="button" data-i="${i}"><b>${stufe(k)}</b><span>${esc(k.titel)}</span></button>`).join('');
+const spieler=new window.Abspieler($('#kino'),K[akt]);
+function text(){
+  const k=K[akt],n=K[(akt+1)%K.length];
+  $('#ktext').innerHTML=`<h2>${esc(k.titel)}</h2>
+    <p class="fuer">${esc(k.fuer)}</p>
+    <ol>${k.termine.map(([a,b])=>`<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>
+    <div class="you"><small>Danach</small><p>${esc(k.ergebnis)}</p>
+      <dl><div><dt>Umfang</dt><dd>${esc(k.umfang)}</dd></div>${CFG.KURSE_PREIS?`<div><dt>Preis</dt><dd>${esc(CFG.KURSE_PREIS)}</dd></div>`:''}</dl></div>
+    <div class="cta"><a class="btn" href="index.html?kurs=${k.id}#anfrage">Platz vormerken</a><button type="button" class="btn ghost" id="weiter">Nächster Kurs: ${esc(n.stufe)}</button></div>`;
+  $('#weiter').addEventListener('click',()=>{zeige((akt+1)%K.length);const y=$('#plist').getBoundingClientRect().top;if(y<0)window.scrollBy({top:y-12,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})});
+  document.querySelectorAll('#plist button').forEach((b,i)=>{b.setAttribute('aria-current',String(i===akt));if(i===akt){const l=$('#plist');l.scrollTo({left:b.offsetLeft-l.offsetLeft-8,behavior:'smooth'})}});
+}
+function zeige(i){akt=i;history.replaceState(null,'','#'+K[i].id);spieler.lade(K[i]);text()}
+$('#plist').addEventListener('click',e=>{const b=e.target.closest('button');if(b)zeige(+b.dataset.i)});
+window.addEventListener('hashchange',()=>{const i=K.findIndex(k=>k.id===location.hash.slice(1));if(i>=0&&i!==akt)zeige(i)});
+text();
+}
+</script>
+</body>
+</html>

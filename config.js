@@ -7,5 +7,9 @@ window.SEITE = {
   // WhatsApp-Nummer mit Ländervorwahl ohne + und Leerzeichen, z. B. 4915112345678. Leer = kein WhatsApp-Knopf
   WHATSAPP: '',
   // Foto für „Über mich“, z. B. 'foto.jpg' (Datei in denselben Ordner legen). Leer = Initiale
-  FOTO: ''
+  FOTO: '',
+  // Gilt für alle drei Kurse. Inhalte und Umfang stehen in kurse.js
+  KURSE_PREIS: 'Zum Start kostenlos',
+  // Hinweis neben der Kurs-Überschrift. Leer = kein Hinweis (sobald es Termine gibt)
+  KURSE_HINWEIS: 'In Vorbereitung'
 };

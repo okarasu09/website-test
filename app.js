@@ -14,19 +14,27 @@ if(CFG.WHATSAPP){const n=String(CFG.WHATSAPP).replace(/\D/g,'');$$('[data-wa]').
 const FAQ=[
  ['Muss ich mich mit Excel auskennen?','Nein. Du bekommst eine Lösung, die du allein bedienen kannst, und eine Anleitung auf einer Seite.'],
  ['Brauche ich neue Software?','Meistens nicht. Ich baue mit dem, was du schon hast. Passt eine fertige App besser, sage ich dir das.'],
- ['Was passiert mit meinen Daten?','Ich nutze sie nur für deine Anfrage und gebe sie nicht weiter. Kundennamen deckst du auf Fotos einfach ab.'],
+ ['Was passiert mit meinen Daten?','Ich nutze sie nur für deine Anfrage und gebe sie nicht weiter. Nach Abschluss lösche ich deine Dateien. Auf Wunsch unterschreibe ich eine Verschwiegenheitserklärung.'],
  ['Und wenn sich später etwas ändert?','Dann passe ich deine Lösung an. Auf Wunsch betreue ich sie dauerhaft.']
 ];
 $('#faqlist').innerHTML=FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+
+/* Kurse: Inhalte stehen in kurse.js */
+const KURSE=window.KURSE||[];
+const stufe=k=>`<span class="stufe">${[1,2,3].map(i=>`<i${i<=k.n?' class="an"':''}></i>`).join('')}<em>${esc(k.stufe)}</em></span>`;
+$('#kgrid').innerHTML=KURSE.map(k=>`<a class="kurs" href="schulungen.html#${k.id}"><svg viewBox="36 0 248 140" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${k.bild}</svg><div>${stufe(k)}<h3>${esc(k.titel)}</h3><p>${esc(k.kurz)}</p><small><span>${esc(k.umfang)}</span>${CFG.KURSE_PREIS?` <span>${esc(CFG.KURSE_PREIS)}</span>`:''}</small></div></a>`).join('');
+$$('[data-kurshinweis]').forEach(e=>{e.textContent=CFG.KURSE_HINWEIS||'';e.hidden=!CFG.KURSE_HINWEIS});
 let toastT=null;
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{el.hidden=true},4500)}
 
 /* ---------- Optionen ---------- */
 const TYP=[['Etwas automatisieren lassen','Eine Aufgabe soll schneller oder von allein gehen.','<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18M13 14l2 2 4-4"/>'],['Excel lernen','Ich will selbst sicherer mit Excel werden.','<path d="M2 8l10-5 10 5-10 5z"/><path d="M6 10v5c3 3 9 3 12 0v-5"/>'],['Weiß ich noch nicht','Ich habe ein Problem und weiß nicht, was passt.','<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/>']];
-const TOPICS=['Rechnungen & Belege','Buchhaltung & Steuerberater','Stundenzettel & Arbeitszeiten','Angebote & Rechnungen schreiben','Lager & Material','Auswertungen & Übersichten','Daten aus meinem Programm','Etwas anderes'];
+const TOPICS=['Rechnungen & Belege','Buchhaltung & Steuerberater','Stundenzettel & Arbeitszeiten','Angebote & Rechnungen schreiben','Lager & Material','Auswertungen & Übersichten','Daten aus meinem Programm','Langsame oder kaputte Datei','Etwas anderes'];
 const FREQ={'Täglich':250,'Jede Woche':52,'Jeden Monat':12,'Jedes Quartal':4,'Unregelmäßig':0};
 const DUR={'15 Min.':.25,'30 Min.':.5,'1 Std.':1,'2 Std. oder mehr':2,'Weiß ich nicht':0};
-const LEVEL=['Ganz am Anfang','Grundlagen sitzen','Fortgeschritten'];
+const OFFEN='Weiß ich noch nicht';
+const LEVEL=[...KURSE.map(k=>k.stufe),OFFEN];
+const LEVELTXT=Object.fromEntries([...KURSE.map(k=>[k.stufe,k.kurz]),[OFFEN,'Wir finden es zusammen heraus.']]);
 const LTHEMEN=['Grundlagen & Bedienung','Formeln (z. B. SVERWEIS)','Tabellen, Filter & Sortieren','Pivot-Tabellen','Diagramme','Makros & Automatisierung','Power Query'];
 const LFORM=['Einzeln vor Ort','Einzeln online','Kleine Gruppe'];
 const VIA=['Anruf','WhatsApp','E-Mail'];
@@ -49,7 +57,7 @@ const path=()=>S.typ===LERN?P_LERN:P_AUTO;
 
 $('#c-typ').innerHTML=TYP.map(([t,d,ic])=>`<button type="button" data-typ="${esc(t)}" aria-pressed="false"><svg viewBox="0 0 24 24">${ic}</svg><b>${esc(t)}</b><span>${esc(d)}</span></button>`).join('');
 const groups=[['c-topics','topics',TOPICS,1],['c-freq','freq',Object.keys(FREQ),0],['c-dur','dur',Object.keys(DUR),0],['c-level','level',LEVEL,0],['c-lthemen','lthemen',LTHEMEN,1],['c-lform','lform',LFORM,0],['c-via','via',VIA,0]];
-groups.forEach(([id,k,opts,m])=>{$('#'+id).innerHTML=opts.map(o=>`<button type="button" class="chip" data-k="${k}" data-m="${m}" data-v="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('')});
+groups.forEach(([id,k,opts,m])=>{$('#'+id).innerHTML=opts.map(o=>`<button type="button" class="chip" data-k="${k}" data-m="${m}" data-v="${esc(o)}" aria-pressed="false">${esc(o)}${k==='level'?`<small>${esc(LEVELTXT[o])}</small>`:''}</button>`).join('')});
 const TXT=['problem','lernziel','name','firm','phone','email'];
 
 function save(){store.set(K_DRAFT,S)}
@@ -156,7 +164,7 @@ $('#form').addEventListener('submit',async e=>{
     if(summe>24*1024*1024*1.37){throw new Error('Die Dateien sind zusammen zu groß. Bitte lass ein paar weg und versuch es noch einmal.')}
     info(dateien.length?'Wird gesendet … bei vielen Fotos kann das eine Minute dauern.':'Wird gesendet …');
     const a={typ:S.typ||'Weiß ich noch nicht',name:S.name.trim(),firm:S.firm.trim(),phone:S.phone.trim(),email:S.email.trim(),via:S.via,ok:S.ok===true};
-    if(L)Object.assign(a,{level:S.level,lthemen:S.lthemen,lernziel:S.lernziel.trim(),lform:S.lform});
+    if(L)Object.assign(a,{level:S.level,lthemen:[...(KURSE.some(k=>k.stufe===S.level)?['Kurs '+S.level]:[]),...S.lthemen],lernziel:S.lernziel.trim(),lform:S.lform});
     else Object.assign(a,{topics:S.topics,problem:S.problem.trim(),freq:S.freq,dur:S.dur});
     const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),180000);
     let j;
@@ -195,8 +203,12 @@ function route(){
 window.addEventListener('hashchange',route);
 const src=store.get(K_DRAFT,null);
 if(src&&typeof src==='object')S=Object.assign(blank(),src);
+if(!LEVEL.includes(S.level))S.level='';
 /* Von der Projektseite: ?thema=… wählt das Thema vor */
 const thema=new URLSearchParams(location.search).get('thema');
 if(thema&&TOPICS.includes(thema)){S=Object.assign(blank(),S.done?{}:S,{typ:'Etwas automatisieren lassen',step:1,done:false});if(!S.topics.includes(thema))S.topics=[...S.topics,thema];save();history.replaceState(null,'',location.pathname+location.hash)}
+/* Von der Kursseite: ?kurs=… wählt den Kurs vor */
+const kurs=KURSE.find(k=>k.id===new URLSearchParams(location.search).get('kurs'));
+if(kurs){S=Object.assign(blank(),S.done?{}:S,{typ:LERN,step:1,done:false,level:kurs.stufe});save();history.replaceState(null,'',location.pathname+location.hash)}
 syncAll();route();
 }

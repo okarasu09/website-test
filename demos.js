@@ -278,6 +278,7 @@ class Abspieler {
   }
 }
 window.DEMOS = DEMOS;
+window.DemoBausteine = { f, z, knopf, blatt };   // für kurse.js
 window.Abspieler = Abspieler;
 document.querySelectorAll('[data-demo]').forEach(e => { const d = DEMOS.find(x => x.id === e.dataset.demo); if (d) new Abspieler(e, d); });
 })();
